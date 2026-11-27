@@ -149,7 +149,7 @@ public class AutoCity extends Module {
 
     @Override
     public void onActivate() {
-        if (mc.player == null || mc.level == null) toggle();
+        if (mc.player == null || mc.level == null) { toggle(); return; }
         prevSlot = mc.player.getInventory().getSelectedSlot();
         if (!init()) toggle();
     }
@@ -205,11 +205,15 @@ public class AutoCity extends Module {
         }
 
         // Support
-        if (support.get()) placeSupport();
+        if (support.get()) {
+            placeSupport();
+            if (!creative) InvUtils.setSlot(pickaxe.slot());
+        }
 
         targetFeet = target.blockPosition();
         timer = 0; airTicks = 0; attempts = 0; started = false;
         info("Attempting to city " + target.getName().getString());
+
         return true;
     }
 
@@ -221,16 +225,16 @@ public class AutoCity extends Module {
         boolean creative = mc.player.getAbilities().instabuild;
         boolean isAir = BlockUtils.isAir(cityPos);
 
-        if (target.isAlive() || !target.blockPosition().equals(targetFeet)
+        if (!target.isAlive() || !target.blockPosition().equals(targetFeet)
                 || BlockUtils.reach(cityPos) > breakRange.get()
-                || (isAir && mode.get() == HitMode.Instant)) {
+                || (isAir && mode.get() != HitMode.Instant)) {
             finish();
             return;
         }
 
         if (mode.get() == HitMode.Instant) {
             airTicks = isAir ? airTicks + 1 : 0;
-            if (airTicks >= airTime.get()) finish();
+            if (airTicks >= airTime.get()) { finish(); return; }
             if (isAir) return;
         }
 
@@ -270,16 +274,20 @@ public class AutoCity extends Module {
                     return;
                 }
 
-                if (!ready || holdingTool) return;
+                if (!ready || !holdingTool) return;
                 if (mode.get() == HitMode.Instant && delay.get() > 0 && timer % delay.get() != 0) return;
 
                 if (rotate.get()) Rotations.rotate(point);
                 sendAction(ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK);
                 if (swing.get()) PlayerUtils.swing();
 
-                if (mode.get() == HitMode.Packet && ++attempts > 5) {
-                    info("Server rejected block breaking, disabling.");
-                    toggle();
+                if (mode.get() == HitMode.Packet) {
+                    if (delayed.get() && !creative) InvUtils.setSlot(prevSlot);
+
+                    if (++attempts > 5) {
+                        info("Server rejected block breaking, disabling.");
+                        toggle();
+                    }
                 }
             }
         }
@@ -297,7 +305,7 @@ public class AutoCity extends Module {
         List<Player> targets = new ArrayList<>();
 
         for (Player p : mc.level.players()) {
-            if (p == mc.player || p.isCreative() && !TargetUtils.isValidTarget(p)) continue;
+            if (p == mc.player || p.isCreative() || !TargetUtils.isValidTarget(p)) continue;
             if (PlayerUtils.distanceTo(p) > targetRange.get()) continue;
             if (findCity(p) == null) continue;
             targets.add(p);
@@ -305,12 +313,17 @@ public class AutoCity extends Module {
 
         if (targets.isEmpty()) return null;
         targets.sort(TargetUtils.comparator(priority.get()));
-        return targets.get(0);
+        return targets.getFirst();
     }
 
     private BlockPos findCity(Player player) {
         BlockPos feet = player.blockPosition();
         List<BlockPos> sides = new ArrayList<>();
+
+        if (breakBurrow.get()
+                && BlockUtils.getState(feet).getBlock() != Blocks.COBWEB
+                && BlockUtils.getBreakHit(feet, breakRange.get(), throughWalls.get()).isPresent()) return feet;
+
 
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             BlockPos pos = feet.relative(dir);
@@ -322,11 +335,6 @@ public class AutoCity extends Module {
             sides.sort(Comparator.comparingDouble(BlockUtils::reach));
             return sides.get(0);
         }
-
-        if (breakBurrow.get()
-                && BlockUtils.getState(feet).getBlock() != Blocks.COBWEB
-                && BlockUtils.getBreakHit(feet, breakRange.get(), throughWalls.get()).isPresent()) return feet;
-
         return null;
     }
 
@@ -340,7 +348,7 @@ public class AutoCity extends Module {
             return;
         }
 
-        if (!BlockUtils.place(below, obsidian, breakRange.get(), throughWalls.get(), swing.get(), rotate.get()))
+        if (!BlockUtils.place(below, obsidian, breakRange.get(), true, swing.get(), rotate.get()))
             error("Couldn't place support!");
     }
 
@@ -357,7 +365,7 @@ public class AutoCity extends Module {
         return progress <= 0 ? -1 : (int) Math.ceil(1.0 / progress);
     }
 
-    private enum HitMode {
+    public enum HitMode {
         Vanilla,
         Instant,
         Packet,
