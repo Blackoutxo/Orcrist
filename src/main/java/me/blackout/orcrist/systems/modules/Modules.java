@@ -10,6 +10,7 @@ import me.blackout.orcrist.eventBus.EventHandler;
 import me.blackout.orcrist.events.KeyInputEvent;
 import me.blackout.orcrist.systems.modules.combat.AutoCity;
 import me.blackout.orcrist.systems.modules.combat.KillAura;
+import me.blackout.orcrist.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,6 +51,7 @@ public class  Modules {
     @EventHandler(priority = 9999)
     public void onKey(KeyInputEvent event) {
         if (event.getAction() != InputConstants.PRESS) return;
+        if (Utils.canOpen()) return;
         if (mc.player == null) return;
 
         for (Module module : modules) {
