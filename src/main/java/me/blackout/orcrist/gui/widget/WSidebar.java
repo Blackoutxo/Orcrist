@@ -14,10 +14,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 import java.awt.*;
+import java.util.HashMap;
+import java.util.Map;
 
 public class WSidebar extends Widget {
     private static final int MARGIN = 6, SPACING = 2;
     private GuiRenderer renderer;
+
+    private Map<Category, Double> hoverW = new HashMap<>();
 
     public WSidebar(GuiRenderer renderer) {
         this.renderer = renderer;
@@ -39,8 +43,13 @@ public class WSidebar extends Widget {
             boolean selected = all[i] == renderer.category;
             boolean hover = Utils.hovered(cx, cy, x, rowy, w, GuiValues.CATEGORY_H);
 
+            boolean active = hover && (!selected);
+            double curt = hoverW.getOrDefault(renderer.category, 0.0);
+            curt = Utils.animate(curt, active ? (w - 2) : 0, 10.0);
+            hoverW.put(renderer.category, curt);
+
             if (selected || hover) {
-                Renderer2D.quadWH(graphics, x, rowy, w - 2, GuiValues.CATEGORY_H, selected ? GuiValues.CTG_SEL : GuiValues.CTG_HOV);
+                Renderer2D.quadWH(graphics, x, rowy, (int) curt, GuiValues.CATEGORY_H, selected ? GuiValues.CTG_SEL : GuiValues.CTG_HOV);
             }
 
             //if (selected) Renderer2D.verticalGradient(graphics, x, rowy, x + 2, rowy + GuiValues.CATEGORY_H, new Color(140, 237, 235, 255), new Color(45, 71, 128, 255));
