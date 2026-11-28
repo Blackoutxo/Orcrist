@@ -88,7 +88,7 @@ public abstract class Module {
 
     private Component appendModule(String message) {
         return Component.literal("[")
-               .append(Component.literal(name).setStyle(Style.EMPTY.withColor(new Color(160, 85, 238).getRGB())))
+               .append(Component.literal(name).setStyle(Style.EMPTY.withColor(new Color(162, 119, 206).getRGB())))
                .append(Component.literal("] ").append(message));
     }
 }
