@@ -90,15 +90,21 @@ public class BlockUtils {
         Optional<BlockHitResult> result = getHitPlace(pos, range, throughWalls);
         if (result.isEmpty()) return false;
 
-        if (item.found()) InvUtils.setSlot(item.slot());
+        InteractionHand useHand;
+
+        if (item.isOffhand()) useHand = InteractionHand.OFF_HAND;
+        else if (item.isMainHand()) {
+            if (!InvUtils.setSlot(item.slot())) return false;
+            useHand = InteractionHand.MAIN_HAND;
+        } else return false;
+
+
 
         //if (rotate) Rotations.rotate(result.get().getLocation());
 
         mc.gameMode.useItemOn(mc.player, hand, result.get());
 
-        ItemStack stack = mc.player.getItemInHand(hand);
-        SwingAnimation animation = stack.getInteractAnimation();
-        if (swing) mc.player.swing(hand, animation, false);
+        if (swing) PlayerUtils.swing(useHand);
 
         return true;
     }
