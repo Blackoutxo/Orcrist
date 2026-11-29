@@ -147,7 +147,7 @@ public class KillAura extends Module {
 
     private void attack(LivingEntity entity) {
         if (mc.player.getAttackStrengthScale(0.5f) < 1.0f) return;
-        if (rotate.get()) Rotations.rotate(entity);
+        //if (rotate.get()) Rotations.rotate(entity);
 
         mc.gameMode.attack(mc.player, entity);
 

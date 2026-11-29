@@ -26,6 +26,8 @@ import static me.blackout.orcrist.Orcrist.mc;
 
 public class BlockUtils {
 
+    private BlockUtils() {}
+
     public static BlockState getState(BlockPos pos) {
         return mc.level.getBlockState(pos);
     }
@@ -90,7 +92,7 @@ public class BlockUtils {
 
         if (item.found()) InvUtils.setSlot(item.slot());
 
-        if (rotate) Rotations.rotate(result.get().getLocation());
+        //if (rotate) Rotations.rotate(result.get().getLocation());
 
         mc.gameMode.useItemOn(mc.player, hand, result.get());
 
@@ -134,7 +136,7 @@ public class BlockUtils {
         Optional<Direction> dir = getBreakHit(pos, range, throughWalls);
         if (dir.isEmpty()) return false;
 
-        if (rotate) Rotations.rotate(faceCenter(pos, dir.get()));
+        //if (rotate) Rotations.rotate(faceCenter(pos, dir.get()));
 
         mc.gameMode.continueDestroyBlock(pos, dir.get());
 
