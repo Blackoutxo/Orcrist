@@ -38,6 +38,13 @@ public record FindItemResult(int slot, int count) {
         return null;
     }
 
+    public InteractionHand resolveHand() {
+        if (!found()) return null;
+        if (isOffhand()) return InteractionHand.OFF_HAND;
+        if (isMainHand()) return InteractionHand.MAIN_HAND;
+        return null;
+    }
+
     public static FindItemResult empty() {
         return new FindItemResult(-1, 0);
     }
