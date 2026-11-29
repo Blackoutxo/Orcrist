@@ -73,7 +73,7 @@ public class InvUtils {
         if (testInOffHand(predicate)) return true;
 
         var inventory = mc.player.getInventory();
-        for (int i = HOTBAR_START; i < HOTBAR_END; i++) {
+        for (int i = HOTBAR_START; i <= HOTBAR_END; i++) {
             if (predicate.test(inventory.getItem(i))) return true;
         }
 
@@ -227,7 +227,7 @@ public class InvUtils {
         int menuSlot = getMenuSlot(invSlot);
         if (menuSlot == -1) return false;
 
-        click(menuSlot, 0, ContainerInput.SWAP);
+        click(menuSlot, button, ContainerInput.SWAP);
         return true;
     }
 
@@ -275,5 +275,36 @@ public class InvUtils {
 
     public static class MoveAction {
         private int from = -1;
+        private int to = -1;
+
+        public MoveAction from(int slot) {
+            this.from = slot;
+            return this;
+        }
+
+        public MoveAction to(int slot) {
+            this.to = slot;
+            return this;
+        }
+
+        public boolean execute() {
+            if (!ready() || from == -1 || to == -1 || from == to) return false;
+            if (!isInventorySlot(from) || !isInventorySlot(to)) return false;
+
+            AbstractContainerMenu menu = mc.player.containerMenu;
+            if (!menu.getCarried().isEmpty()) return false;
+            if (getSlot(from).isEmpty()) return false;
+
+            int fromId = getMenuSlot(from);
+            int toId = getMenuSlot(to);
+            if (fromId == -1 || toId == -1) return false;
+
+            click(fromId, 0, ContainerInput.PICKUP);
+            click(toId, 0, ContainerInput.PICKUP);
+
+            // Return whatever didn't fit to the source slot.
+            if (!menu.getCarried().isEmpty()) click(fromId, 0, ContainerInput.PICKUP);
+            return true;
+        }
     }
 }
