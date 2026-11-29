@@ -16,6 +16,9 @@ import static me.blackout.orcrist.Orcrist.mc;
 public class Rotations {
     public record Rotation(float yaw, float pitch) {}
 
+    private static Rotation packetRot, lastSent, visualRot;
+    private static int hold, visualTicks;
+
     public enum AimPart { HEAD, BODY, FEET, NEAREST }
 
     public static Vec3 aimPoint(Entity target, AimPart part) {
@@ -70,35 +73,56 @@ public class Rotations {
         return new Rotation(yaw, Math.clamp(pitch, -90f, 90f));
     }
 
-    public static void look(Rotation r) {
-        if (mc.player == null) return;
-
-        mc.player.setYRot(r.yaw());
-        mc.player.setXRot(r.pitch());
+    // Packet rotation (Silent rotation)
+    public static void rotate(Rotation r) {
+        rotate(r, 1);
     }
 
-    // Server side rotation
-    public static void rotate(Entity target) {
-        if (mc.player == null) return;
-        Rotation r = rotateTo(target);
+    public static void rotate(Rotation r, int holdTicks) {
+        if (mc.player == null || mc.player.connection == null) return;
 
-        mc.player.connection.send(new ServerboundMovePlayerPacket.Rot(
-                r.yaw(), r.pitch(),
+        packetRot = r;
+        visualRot = r;
+
+        hold = holdTicks;
+        visualTicks = holdTicks + 1;
+
+        if (!r.equals(lastSent)) {
+            sendRotation(r);
+            lastSent = r;
+        }
+    }
+
+    public static void sendRotation(Rotation r) {
+        mc.player.connection.send(new ServerboundMovePlayerPacket.Rot(r.yaw(), r.pitch(),
                 PlayerUtils.isOnGround(), mc.player.horizontalCollision
         ));
+    }
+
+    public static void rotate(Entity target) {
+        rotate(rotateTo(target));
     }
 
     public static void rotate(Vec3 pos) {
-        if (mc.player == null) return;
-        Rotation r = rotateTo(pos);
-
-        mc.player.connection.send(new ServerboundMovePlayerPacket.Rot(
-                r.yaw(), r.pitch(),
-                PlayerUtils.isOnGround(), mc.player.horizontalCollision
-        ));
+        rotate(rotateTo(pos));
     }
 
     public static Rotation rotateTo(Entity target) {
         return rotateTo(target.getBoundingBox().getCenter());
+    }
+
+    // Mixin calls
+    private static Rotation getPacketRot() {
+        return packetRot;
+    }
+
+    private static Rotation getVisualRot() {
+        return visualRot;
+    }
+
+    private static void holdTicks() {
+        if (hold > 0 && --hold == 0) packetRot = null;
+        if (visualTicks > 0 && --visualTicks == 0) visualRot = null;
+        if (packetRot == null) lastSent = null;
     }
 }
