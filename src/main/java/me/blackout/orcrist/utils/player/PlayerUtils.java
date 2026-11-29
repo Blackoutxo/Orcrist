@@ -23,12 +23,20 @@ import static me.blackout.orcrist.Orcrist.mc;
 public class PlayerUtils {
 
     // Render
-    public static void swing() {
-        ItemStack held = mc.player.getItemInHand(InteractionHand.MAIN_HAND);
-        SwingAnimation anim = held.getAttackAnimation();
+    public static void swing(InteractionHand hand) {
+        swing(hand, true);
+    }
+
+    public static void swing(InteractionHand hand, boolean interact) {
+        ItemStack held = mc.player.getItemInHand(hand);
+
+        SwingAnimation anim;
+
+        // Interaction type
+        if (interact) anim = held.getInteractAnimation();
+        else anim = held.getAttackAnimation();
 
         mc.player.swing(InteractionHand.MAIN_HAND, anim, false);
-        mc.player.connection.send(ServerboundPunchPacket.INSTANCE);
     }
 
     // Health & survival
