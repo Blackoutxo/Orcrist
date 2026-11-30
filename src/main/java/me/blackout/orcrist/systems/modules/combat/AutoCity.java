@@ -83,14 +83,14 @@ public class AutoCity extends Module {
             .build()
     );
 
-    public final Setting<Integer> delay = add(new IntSetting.Builder()
-            .name("Delay")
-            .description("Delay between mining blocks in ticks.")
-            .defaultValue(0)
-            .minValue(0)
-            .maxValue(10)
-            .build()
-    );
+//    public final Setting<Integer> delay = add(new IntSetting.Builder()
+//            .name("Delay")
+//            .description("Delay between mining blocks in ticks.")
+//            .defaultValue(0)
+//            .minValue(0)
+//            .maxValue(10)
+//            .build()
+//    );
 
     public final Setting<Boolean> breakBurrow = add(new BoolSetting.Builder()
             .name("Break Burrow")
@@ -140,7 +140,7 @@ public class AutoCity extends Module {
     private BlockPos cityPos, targetFeet;
 
     private Direction direction;
-    private int timer, breakTicks, airTicks, attempts, prevSlot = -1;
+    private int timer, airTicks, attempts, prevSlot = -1;
     private boolean started;
 
     public AutoCity() {
@@ -165,8 +165,8 @@ public class AutoCity extends Module {
         // Target
         target = findTarget();
         if (target == null) {
-            error("Couldn't find target, disabling.");
-            toggle();
+            error("Couldn't find target.");
+            //toggle();
             return false;
         }
 
@@ -197,12 +197,12 @@ public class AutoCity extends Module {
         }
 
         // Block break tick
-        breakTicks = breakTick(cityPos, pickaxe);
-        if (breakTicks < 0) {
-            error("Block can't be broken, disabling.");
-            toggle();
-            return false;
-        }
+//        breakTicks = breakTick(cityPos, pickaxe);
+//        if (breakTicks < 0) {
+//            error("Block can't be broken, disabling.");
+//            toggle();
+//            return false;
+//        }
 
         // Support
         if (support.get()) {
@@ -245,11 +245,11 @@ public class AutoCity extends Module {
             return;
         }
 
-        timer++;
-        boolean ready = timer >= breakTicks;
+//        timer++;
+//       boolean ready = timer >= breakTicks;
         Vec3 point = BlockUtils.faceCenter(cityPos, direction);
 
-        boolean tool = mode.get() == HitMode.Vanilla || !delayed.get() || ready;
+        boolean tool = mode.get() == HitMode.Vanilla || !delayed.get();// || ready;
         if (!creative && tool && mc.player.getInventory().getSelectedSlot() != pickaxe.slot()) {
             InvUtils.setSlot(pickaxe.slot());
         }
@@ -263,9 +263,9 @@ public class AutoCity extends Module {
                 if (swing.get()) PlayerUtils.swing(pickaxe.resolveHand());
             }
 
-            case Packet, Instant -> {
+            case Packet -> {
                 if (!started) {
-                    //if (rotate.get()) Rotations.rotate(point);
+                    if (rotate.get()) Rotations.rotate(point);
                     sendAction(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
                     if (swing.get()) PlayerUtils.swing(pickaxe.resolveHand());
 
@@ -274,8 +274,7 @@ public class AutoCity extends Module {
                     return;
                 }
 
-                if (!ready || !holdingTool) return;
-                if (mode.get() == HitMode.Instant && delay.get() > 0 && timer % delay.get() != 0) return;
+                if (/*!ready ||*/ !holdingTool) return;
 
                 if (rotate.get()) Rotations.rotate(point);
                 sendAction(ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK);
@@ -284,7 +283,7 @@ public class AutoCity extends Module {
                 if (mode.get() == HitMode.Packet) {
                     if (delayed.get() && !creative) InvUtils.setSlot(prevSlot);
 
-                    if (++attempts > 5) {
+                    if (++attempts > 3) {
                         info("Server rejected block breaking, disabling.");
                         toggle();
                     }
@@ -352,18 +351,19 @@ public class AutoCity extends Module {
             error("Couldn't place support!");
     }
 
-    private int breakTick(BlockPos pos, FindItemResult pickaxe) {
-        if (mc.player.getAbilities().instabuild) return 1;
-
-        var inv = mc.player.getInventory();
-        int old = inv.getSelectedSlot();
-        inv.setSelectedSlot(pickaxe.slot());
-
-        float progress = BlockUtils.getState(pos).getDestroyProgress(mc.player, mc.level, pos);
-        inv.setSelectedSlot(old);
-
-        return progress <= 0 ? -1 : (int) Math.ceil(1.0 / progress);
-    }
+//    private int breakTick(BlockPos pos, FindItemResult pickaxe) {
+//        if (mc.player.getAbilities().instabuild) return 1;
+//
+//        var inv = mc.player.getInventory();
+//        int old = inv.getSelectedSlot();
+//        inv.setSelectedSlot(pickaxe.slot());
+//
+//        float progress = BlockUtils.getState(pos).getDestroyProgress(mc.player, mc.level, pos);
+//        inv.setSelectedSlot(old);
+//
+//        if (progress <= 0) return -1;
+//        return Math.max(1, (int) Math.ceil(0.6999 / progress));
+//    }
 
     public enum HitMode {
         Vanilla,
