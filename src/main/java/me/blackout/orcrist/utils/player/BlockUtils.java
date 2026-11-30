@@ -83,26 +83,21 @@ public class BlockUtils {
     }
 
     public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean swing, boolean rotate) {
-        return place(pos, item, InteractionHand.MAIN_HAND, range, throughWalls, swing, rotate);
-    }
-
-    public static boolean place(BlockPos pos, FindItemResult item, InteractionHand hand, double range, boolean throughWalls, boolean swing, boolean rotate) {
         Optional<BlockHitResult> result = getHitPlace(pos, range, throughWalls);
         if (result.isEmpty()) return false;
 
         InteractionHand useHand;
 
-        if (item.isOffhand()) useHand = InteractionHand.OFF_HAND;
-        else if (item.isMainHand()) {
+        if (item.isOffhand()) {
+            useHand = InteractionHand.OFF_HAND;
+        } else if (item.isMainHand()) {
             if (!InvUtils.setSlot(item.slot())) return false;
             useHand = InteractionHand.MAIN_HAND;
         } else return false;
 
-
-
         //if (rotate) Rotations.rotate(result.get().getLocation());
 
-        mc.gameMode.useItemOn(mc.player, hand, result.get());
+        mc.gameMode.useItemOn(mc.player, useHand, result.get());
 
         if (swing) PlayerUtils.swing(useHand);
 
