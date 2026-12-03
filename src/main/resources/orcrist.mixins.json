@@ -6,6 +6,7 @@
     "ClientPacketListenerMixin",
     "ConnectionMixin",
     "KeyBoardMixin",
+    "LocalPlayerMixin",
     "MinecraftMixin",
     "MultiPlayerGameModeMixin"
   ],
