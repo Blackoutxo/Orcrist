@@ -16,7 +16,7 @@ import static me.blackout.orcrist.Orcrist.mc;
 public class Rotations {
     public record Rotation(float yaw, float pitch) {}
 
-    private static Rotation packetRot, lastSent, visualRot;
+    private static Rotation packetRot, lastSent;
     private static int hold, visualTicks;
 
     public enum AimPart { HEAD, BODY, FEET, NEAREST }
@@ -82,10 +82,7 @@ public class Rotations {
         if (mc.player == null || mc.player.connection == null) return;
 
         packetRot = r;
-        visualRot = r;
-
-        hold = holdTicks;
-        visualTicks = holdTicks + 1;
+        hold = Math.max(hold, holdTicks);
 
         if (!r.equals(lastSent)) {
             sendRotation(r);
@@ -112,17 +109,20 @@ public class Rotations {
     }
 
     // Mixin calls
-    private static Rotation getPacketRot() {
+    public static Rotation getPacketRot() {
         return packetRot;
     }
 
-    private static Rotation getVisualRot() {
-        return visualRot;
+    public static void tick() {
+        if (hold > 0 && --hold == 0) {
+            packetRot = null;
+            lastSent = null;
+        }
     }
 
-    private static void holdTicks() {
-        if (hold > 0 && --hold == 0) packetRot = null;
-        if (visualTicks > 0 && --visualTicks == 0) visualRot = null;
-        if (packetRot == null) lastSent = null;
+    public static void reset() {
+        packetRot = null;
+        lastSent = null;
+        hold = 0;
     }
 }
