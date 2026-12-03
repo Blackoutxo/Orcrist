@@ -37,6 +37,7 @@ public class PlayerUtils {
         else anim = held.getAttackAnimation();
 
         mc.player.swing(InteractionHand.MAIN_HAND, anim, false);
+        mc.player.connection.send(new ServerboundPunchPacket());
     }
 
     // Health & survival
