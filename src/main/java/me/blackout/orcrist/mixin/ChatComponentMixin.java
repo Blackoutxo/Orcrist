@@ -22,7 +22,7 @@ public class ChatComponentMixin {
 
     @Inject(method = "addMessages", at = @At("HEAD"))
     public void onMessage(Component message, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag, CallbackInfo ci) {
-        ReceiveMessageEvent event = Orcrist.EVENT_BUS.post(ReceiveMessageEvent.get(message.getString()));
+        ReceiveMessageEvent event = Orcrist.EVENT_BUS.post(ReceiveMessageEvent.get(message));
 
     }
 }
