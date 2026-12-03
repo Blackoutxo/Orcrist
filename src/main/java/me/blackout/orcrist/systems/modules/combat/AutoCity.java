@@ -260,14 +260,14 @@ public class AutoCity extends Module {
             case Vanilla -> {
                 if (rotate.get()) Rotations.rotate(point);
                 mc.gameMode.continueDestroyBlock(cityPos, direction);
-                if (swing.get()) PlayerUtils.swing(pickaxe.resolveHand());
+                if (swing.get()) PlayerUtils.swing(pickaxe.getHand());
             }
 
-            case Packet -> {
+            case Packet, Instant -> {
                 if (!started) {
                     if (rotate.get()) Rotations.rotate(point);
                     sendAction(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
-                    if (swing.get()) PlayerUtils.swing(pickaxe.resolveHand());
+                    if (swing.get()) PlayerUtils.swing(pickaxe.getHand());
 
                     started = true;
                     timer = 0;
@@ -278,7 +278,7 @@ public class AutoCity extends Module {
 
                 if (rotate.get()) Rotations.rotate(point);
                 sendAction(ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK);
-                if (swing.get()) PlayerUtils.swing(pickaxe.resolveHand());
+                if (swing.get()) PlayerUtils.swing(pickaxe.getHand());
 
                 if (mode.get() == HitMode.Packet) {
                     if (delayed.get() && !creative) InvUtils.setSlot(prevSlot);
