@@ -95,7 +95,7 @@ public class BlockUtils {
             useHand = InteractionHand.MAIN_HAND;
         } else return false;
 
-        //if (rotate) Rotations.rotate(result.get().getLocation());
+        if (rotate) Rotations.rotate(result.get().getLocation());
 
         mc.gameMode.useItemOn(mc.player, useHand, result.get());
 
