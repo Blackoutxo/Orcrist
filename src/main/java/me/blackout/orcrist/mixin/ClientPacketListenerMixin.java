@@ -20,4 +20,6 @@ public class ClientPacketListenerMixin {
 		SendMessageEvent event = Orcrist.EVENT_BUS.post(SendMessageEvent.get(message));
 		if (event.isCancelled()) ci.cancel();
 	}
+
+
 }
