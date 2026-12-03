@@ -19,11 +19,11 @@ import java.util.function.Predicate;
 import static me.blackout.orcrist.Orcrist.mc;
 
 public class InvUtils {
-    public static int HOTBAR_START = 0, HOTBAR_END = 8;
-    public static int MAIN_START = 9, MAIN_END = 35;
+    public static final int HOTBAR_START = 0, HOTBAR_END = 8;
+    public static final int MAIN_START = 9, MAIN_END = 35;
 
-    public static int ARMOR_START = 36, ARMOR_END = 39;
-    public static int OFFHAND = 40;
+    public static final int ARMOR_START = 36, ARMOR_END = 39;
+    public static final int OFFHAND = 40;
 
     public static int previousSlot = -1;
 
@@ -117,7 +117,7 @@ public class InvUtils {
         end  = Math.min(OFFHAND, end);
 
         var inventory = mc.player.getInventory();
-        int foundSlot = 0, count = 0;
+        int foundSlot = -1, count = 0;
 
         for (int i = start; i <= end; i++) {
             ItemStack stack = inventory.getItem(i);
@@ -137,6 +137,11 @@ public class InvUtils {
 
     public static FindItemResult findInHotbar(Predicate<ItemStack> predicate) {
         if (mc.player == null) return FindItemResult.empty();
+
+        int selected = getSelectedSlot();
+        if (predicate.test(getSlot(selected))) {
+            return new FindItemResult(selected, getSlot(selected).count());
+        }
 
         if (predicate.test(getOffhand())) {
             return new FindItemResult(OFFHAND, getOffhand().count());
@@ -266,7 +271,7 @@ public class InvUtils {
 
     public static boolean isHotbar(int slot) { return slot >= HOTBAR_START && slot <= HOTBAR_END; }
     public static boolean isMain(int slot) { return slot >= MAIN_START && slot <= MAIN_END; }
-    public static boolean isArmor(int slot) { return slot >= ARMOR_START && slot <= ARMOR_START; }
+    public static boolean isArmor(int slot) { return slot >= ARMOR_START && slot <= ARMOR_END; }
     public static boolean isInventorySlot(int slot) { return slot >= HOTBAR_START && slot <= OFFHAND; }
 
     public static MoveAction action() {
