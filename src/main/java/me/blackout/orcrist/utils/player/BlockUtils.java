@@ -85,7 +85,7 @@ public class BlockUtils {
 
     public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate, boolean swapBack) {
         if (item.isHotbar()) return place(pos, InteractionHand.MAIN_HAND, item.slot(), range, throughWalls, rotate, swapBack, true);
-        else if (item.isOffhand()) return place(pos, InteractionHand.OFF_HAND, item.slot(), range, throughWalls, rotate, swapBack, true);
+        else if (item.isOffhand()) return place(pos, InteractionHand.OFF_HAND, mc.player.getInventory().getSelectedSlot(), range, throughWalls, rotate, swapBack, true);
         return false;
     }
 
