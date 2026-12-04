@@ -53,14 +53,14 @@ public class AutoCity extends Module {
             .build()
     );
 
-    public final Setting<Integer> airTime = add(new IntSetting.Builder()
-            .name("Time")
-            .description("The amount of time the block should stay air to toggle off.")
-            .defaultValue(60)
-            .minValue(1)
-            .maxValue(60)
-            .build()
-    );
+//    public final Setting<Integer> airTime = add(new IntSetting.Builder()
+//            .name("Time")
+//            .description("The amount of time the block should stay air to toggle off.")
+//            .defaultValue(60)
+//            .minValue(1)
+//            .maxValue(60)
+//            .build()
+//    );
 
     public final Setting<TargetPriority> priority = add(new EnumSetting.Builder<TargetPriority>()
             .name("Priority")
@@ -141,7 +141,7 @@ public class AutoCity extends Module {
 
     private Direction direction;
     private int timer, airTicks, attempts, prevSlot = -1;
-    private boolean started;
+    private boolean started, citied;
 
     public AutoCity() {
         super(Category.Combat, "Auto City", "Automatically mines target's surround block");
@@ -205,10 +205,7 @@ public class AutoCity extends Module {
 //        }
 
         // Support
-        if (support.get()) {
-            placeSupport();
-            if (!creative) InvUtils.setSlot(pickaxe.slot());
-        }
+        if (support.get()) placeSupport();
 
         targetFeet = target.blockPosition();
         timer = 0; airTicks = 0; attempts = 0; started = false;
@@ -223,20 +220,20 @@ public class AutoCity extends Module {
         if (pauseOneEat.get() && mc.player.isUsingItem()) return;
 
         boolean creative = mc.player.getAbilities().instabuild;
-        boolean isAir = BlockUtils.isAir(cityPos);
+//        boolean isAir = BlockUtils.isAir(cityPos);
 
         if (!target.isAlive() || !target.blockPosition().equals(targetFeet)
                 || BlockUtils.reach(cityPos) > breakRange.get()
-                || (isAir && mode.get() != HitMode.Instant)) {
+                /*|| (isAir && mode.get() != HitMode.Instant)*/) {
             finish();
             return;
         }
 
-        if (mode.get() == HitMode.Instant) {
-            airTicks = isAir ? airTicks + 1 : 0;
-            if (airTicks >= airTime.get()) { finish(); return; }
-            if (isAir) return;
-        }
+//        if (mode.get() == HitMode.Instant) {
+//            airTicks = isAir ? airTicks + 1 : 0;
+//            if (airTicks >= airTime.get()) { finish(); return; }
+//            if (isAir) return;
+//        }
 
         FindItemResult pickaxe = InvUtils.find(item);
         if (!creative && (!pickaxe.found() || !pickaxe.isHotbar())) {
@@ -263,7 +260,7 @@ public class AutoCity extends Module {
                 if (swing.get()) PlayerUtils.swing(pickaxe.getHand());
             }
 
-            case Packet, Instant -> {
+            case Packet -> {
                 if (!started) {
                     if (rotate.get()) Rotations.rotate(point);
                     sendAction(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK);
@@ -293,7 +290,7 @@ public class AutoCity extends Module {
     }
 
     private void finish() {
-        if (selfToggle.get() || !init()) toggle();
+        if ((selfToggle.get() && citied) || !init()) toggle();
     }
 
     private void sendAction(ServerboundPlayerActionPacket.Action action) {
@@ -326,6 +323,7 @@ public class AutoCity extends Module {
 
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             BlockPos pos = feet.relative(dir);
+            if (BlockUtils.hasAirNeighbour(pos, feet)) citied = true;
             if (!BlockUtils.hasAirNeighbour(pos, feet)) continue;
             if (BlockUtils.getBreakHit(pos, breakRange.get(), throughWalls.get()).isPresent()) sides.add(pos);
         }
@@ -367,7 +365,7 @@ public class AutoCity extends Module {
 
     public enum HitMode {
         Vanilla,
-        Instant,
+        //Instant,
         Packet,
     }
 }
