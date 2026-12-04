@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.ClipContext;
@@ -78,28 +79,38 @@ public class BlockUtils {
     }
 
     // Place
-    public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls) {
-        return place(pos, item, range, throughWalls, true, true);
+    public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate) {
+        return place(pos, item, range, throughWalls, rotate, true);
     }
 
-    public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean swing, boolean rotate) {
+    public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate, boolean swapBack) {
+        if (item.isHotbar()) return place(pos, InteractionHand.MAIN_HAND, item.slot(), range, throughWalls, rotate, swapBack, true);
+        else if (item.isOffhand()) return place(pos, InteractionHand.OFF_HAND, item.slot(), range, throughWalls, rotate, swapBack, true);
+        return false;
+    }
+
+    public static boolean place(BlockPos pos, InteractionHand hand, int slot, double range, boolean throughWalls, boolean rotate, boolean swapBack, boolean swing) {
+        if (slot < 0 || slot > 8) return false;
+
         Optional<BlockHitResult> result = getHitPlace(pos, range, throughWalls);
         if (result.isEmpty()) return false;
 
-        InteractionHand useHand;
+        ItemStack item = hand == InteractionHand.MAIN_HAND ? mc.player.getInventory().getItem(slot) : mc.player.getInventory().getItem(40);
+        if ((item.getItem() instanceof BlockItem)) return false;
 
-        if (item.isOffhand()) {
-            useHand = InteractionHand.OFF_HAND;
-        } else if (item.isMainHand()) {
-            if (!InvUtils.setSlot(item.slot())) return false;
-            useHand = InteractionHand.MAIN_HAND;
-        } else return false;
+        if (rotate) {
+            InvUtils.swap(slot, swapBack);
 
-        if (rotate) Rotations.rotate(result.get().getLocation());
+            Rotations.rotate(result.get().getLocation());
+            mc.gameMode.useItemOn(mc.player, hand, result.get());
 
-        mc.gameMode.useItemOn(mc.player, useHand, result.get());
+        } else {
 
-        if (swing) PlayerUtils.swing(useHand);
+            InvUtils.swap(slot, swapBack);
+            mc.gameMode.useItemOn(mc.player, hand, result.get());
+        }
+
+        if (swing) PlayerUtils.swing(hand);
 
         return true;
     }
