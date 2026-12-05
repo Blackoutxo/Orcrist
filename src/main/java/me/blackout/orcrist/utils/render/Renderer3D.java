@@ -12,7 +12,8 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
-import com.mojang.renderpearl.frontend.shaders.PipelineBuilder;
+import me.blackout.orcrist.Orcrist;
+import me.blackout.orcrist.events.Renderer3DEvent;
 import net.fabricmc.fabric.api.client.rendering.v1.level.*;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.StagedVertexBuffer;
@@ -50,6 +51,8 @@ public class Renderer3D {
     private static List<Box> frame = new ArrayList<>();
     private static StagedVertexBuffer.Draw draw;
 
+    private static long lastError;
+
     private Renderer3D() {}
 
     public static void init() {
@@ -71,6 +74,16 @@ public class Renderer3D {
     // Extraction
     private static void extract(LevelExtractionContext ctx) {
         queue.clear();
+
+        try {
+            Orcrist.EVENT_BUS.post(Renderer3DEvent.get());
+        } catch(RuntimeException e) {
+            long now = System.currentTimeMillis();
+            if (now - lastError > 5000) { // one print per 5s instead of one per frame
+                lastError = now;
+                e.printStackTrace();
+            }
+        }
 
         frame = List.copyOf(queue);
     }
