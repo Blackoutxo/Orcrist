@@ -5,7 +5,9 @@
   "mixins": [
     "ClientPacketListenerMixin",
     "ConnectionMixin",
+    "GameRendererMixin",
     "KeyBoardMixin",
+    "LevelRendererMixin",
     "LocalPlayerMixin",
     "MinecraftMixin",
     "MultiPlayerGameModeMixin"
