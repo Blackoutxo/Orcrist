@@ -6,6 +6,7 @@
 package me.blackout.orcrist.systems.modules.combat;
 
 import me.blackout.orcrist.eventBus.EventHandler;
+import me.blackout.orcrist.events.Renderer3DEvent;
 import me.blackout.orcrist.events.TickEvent;
 import me.blackout.orcrist.settings.*;
 import me.blackout.orcrist.systems.modules.Category;
@@ -13,6 +14,7 @@ import me.blackout.orcrist.systems.modules.Module;
 import me.blackout.orcrist.utils.entity.TargetPriority;
 import me.blackout.orcrist.utils.entity.TargetUtils;
 import me.blackout.orcrist.utils.player.*;
+import me.blackout.orcrist.renderer.Renderer3D;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
@@ -23,6 +25,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -358,6 +361,13 @@ public class AutoCity extends Module {
 //        if (progress <= 0) return -1;
 //        return Math.max(1, (int) Math.ceil(0.6999 / progress));
 //    }
+
+
+    @EventHandler
+    private void onRender3D(Renderer3DEvent event) {
+        if (cityPos == null) return;
+        Renderer3D.box(cityPos, new Color(84, 47, 182, 100).getRGB());
+    }
 
     public enum HitMode {
         Vanilla,
