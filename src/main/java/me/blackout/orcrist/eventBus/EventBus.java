@@ -5,6 +5,7 @@
 
 package me.blackout.orcrist.eventBus;
 
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Comparator;
 import java.util.List;
@@ -55,7 +56,9 @@ public class EventBus {
         for (Listener l : list) {
             try {
                 l.method.invoke(l.owner, event);
-            } catch (Exception e) {
+            } catch (InvocationTargetException e) {
+                throw new RuntimeException(e.getCause());
+            } catch (IllegalAccessException e) {
                 throw new RuntimeException(e);
             }
             if (event instanceof Cancellable c && c.isCancelled()) break;
