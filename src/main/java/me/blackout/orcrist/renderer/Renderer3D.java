@@ -47,17 +47,71 @@ public class Renderer3D {
     }
 
     // Quad draw
-    private static void quad(float ax, float ay, float az, float bx, float by, float bz,
-                             float cx, float cy, float cz, float dx, float dy, float dz, int color) {
-        SIDES.vertex(ax, ay, az, color);
-        SIDES.vertex(bx, by, bz, color);
-        SIDES.vertex(cx, cy, cz, color);
-        SIDES.vertex(dx, dy, dz, color);
+    private static void quad(double ax, double ay, double az, double bx, double by, double bz, double cx, double cy, double cz, double dx, double dy, double dz, int c1, int c2, int c3, int c4) {
+        SIDES.vertex(ax, ay, az, c1);
+        SIDES.vertex(bx, by, bz, c2);
+        SIDES.vertex(cx, cy, cz, c3);
+        SIDES.vertex(dx, dy, dz, c4);
     }
 
-    private static void line(float x1, float y1, float z1, float x2, float y2, float z2, int color) {
-        LINES.vertex(x1, y1, z1, color);
-        LINES.vertex(x2, y2, z2, color);
+    private static void quad(double ax, double ay, double az, double bx, double by, double bz, double cx, double cy, double cz, double dx, double dy, double dz, int color) {
+        quad(ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, color, color, color, color);
+    }
+
+    private static void line(double x1, double y1, double z1, double x2, double y2, double z2, int c1, int c2) {
+        LINES.vertex(x1, y1, z1, c1);
+        LINES.vertex(x2, y2, z2, c2);
+    }
+
+    private static void line(double x1, double y1, double z1, double x2, double y2, double z2, int color) {
+        line(x1, y1, z1, x2, y2, z2, color, color);
+    }
+
+    // Derivatives of primitives
+    private static void side(double x1, double y1, double z1, double x2, double y2, double z2, double x3, double y3, double z3, double x4, double y4, double z4, int sideColor, int lineColor, ShapeMode mode) {
+        if (mode.sides()) quad(x1, y1, z1, x2, y2, z2, x3, y3, z3, x4, y4, z4, sideColor);
+
+        if (mode.line()) {
+            line(x1, y1, z1, x2, y2, z2, lineColor);
+            line(x2, y2, z2, x3, y3, z3, lineColor);
+            line(x3, y3, z3, x4, y4, z4, lineColor);
+            line(x4, y4, z4, x1, y1, z2, lineColor);
+        }
+    }
+
+    private static void boxSides(double x1, double y1, double z1, double x2, double y2, double z2, int color, int exclude) {
+        if (Dir.isNot(exclude, Dir.SOUTH)) quad(x1,y1,z2, x2,y1,z2, x1,y2,z2, x2,y2,z2, color);
+        if (Dir.isNot(exclude, Dir.NORTH)) quad(x2,y1,z1, x1,y1,z1, x1,y2,z1, x2,y2,z1, color);
+        if (Dir.isNot(exclude, Dir.WEST))  quad(x1,y1,z1, x1,y1,z2, x1,y2,z2, x1,y2,z1, color);
+        if (Dir.isNot(exclude, Dir.EAST))  quad(x2,y1,z2, x2,y1,z1, x2,y2,z1, x2,y2,z2, color);
+        if (Dir.isNot(exclude, Dir.UP))    quad(x1,y2,z2, x2,y2,z2, x2,y2,z1, x1,y2,z1, color);
+        if (Dir.isNot(exclude, Dir.DOWN))  quad(x1,y1,z1, x2,y1,z1, x2,y1,z2, x1,y1,z2, color);
+    }
+
+    // Such a brain fuck
+    public static void boxLines(double x1, double y1, double z1, double x2, double y2, double z2, int color, int exclude) {
+        edge(exclude, Dir.DOWN, Dir.NORTH, x1,y1,z1, x2,y1,z1, color);
+        edge(exclude, Dir.UP,   Dir.NORTH, x1,y2,z1, x2,y2,z1, color);
+        edge(exclude, Dir.DOWN, Dir.SOUTH, x1,y1,z2, x2,y1,z2, color);
+        edge(exclude, Dir.UP, Dir.SOUTH, x1,y2,z2, x2,y2,z2, color);
+
+        edge(exclude, Dir.EAST, Dir.NORTH, x2,y1,z1, x2,y2,z1, color);
+        edge(exclude, Dir.WEST, Dir.NORTH, x1,y1,z1, x1,y2,z1, color);
+        edge(exclude, Dir.EAST, Dir.SOUTH, x2,y1,z1, x2,y2,z2, color);
+        edge(exclude, Dir.WEST, Dir.SOUTH, x1,y1,z2, x1,y2,z2, color);
+
+        edge(exclude, Dir.WEST, Dir.DOWN, x1,y1,z1, x1,y1,z2, color);
+        edge(exclude, Dir.EAST, Dir.DOWN, x2,y1,z1, x2,y1,z2, color);
+        edge(exclude, Dir.WEST, Dir.UP, x1,y2,z1, x1,y2,z2, color);
+        edge(exclude, Dir.EAST, Dir.UP, x2,y2,z1, x2,y2,z2, color);
+    }
+
+    private static void edge(int exclude, int faceA, int faceB, double x1, double y1, double z1, double x2, double y2, double z2, int color) {
+        if (Dir.isNot(exclude, faceA) && Dir.isNot(exclude, faceB)) line(x1, y1, z1, x2, y2, z2, color);
+    }
+
+    public static void box(double x1, double y1, double z1, double x2, double y2, double z2, int color, ShapeMode mode) {
+
     }
 
     // Extraction
