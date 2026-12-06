@@ -5,7 +5,7 @@
 
 package me.blackout.orcrist.mixin;
 
-import me.blackout.orcrist.utils.render.Renderer3D;
+import me.blackout.orcrist.renderer.Renderer3D;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

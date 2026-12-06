@@ -3,7 +3,7 @@
  * Copyright (c) Blackoutxo
  */
 
-package me.blackout.orcrist.utils.render;
+package me.blackout.orcrist.renderer;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;

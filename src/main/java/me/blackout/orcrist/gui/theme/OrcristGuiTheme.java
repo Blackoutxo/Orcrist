@@ -14,7 +14,7 @@ import me.blackout.orcrist.gui.widget.WSettingsList;
 import me.blackout.orcrist.gui.widget.WSidebar;
 import me.blackout.orcrist.gui.widget.Widget;
 import me.blackout.orcrist.utils.Utils;
-import me.blackout.orcrist.utils.render.Renderer2D;
+import me.blackout.orcrist.renderer.Renderer2D;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;

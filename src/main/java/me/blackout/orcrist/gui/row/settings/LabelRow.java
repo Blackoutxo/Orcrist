@@ -9,7 +9,7 @@ import me.blackout.orcrist.gui.GuiRenderer;
 import me.blackout.orcrist.gui.row.SettingRow;
 import me.blackout.orcrist.gui.utils.GuiValues;
 import me.blackout.orcrist.settings.Setting;
-import me.blackout.orcrist.utils.render.Renderer2D;
+import me.blackout.orcrist.renderer.Renderer2D;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.awt.*;

@@ -1,4 +1,9 @@
-package me.blackout.orcrist.utils.render;
+/*
+ * This file is a part of Orcrist distribution (https://github.com/Blackoutxo/Orcrist)
+ * Copyright (c) Blackoutxo
+ */
+
+package me.blackout.orcrist.renderer;
 
 import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.JsonOps;
