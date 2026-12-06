@@ -6,6 +6,7 @@
 package me.blackout.orcrist.utils;
 
 import me.blackout.orcrist.utils.input.Input;
+import me.blackout.orcrist.renderer.Renderer3D;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -25,6 +26,7 @@ public class Utils {
     private static double dt = 0.016;
 
     public static void register() {
+        Renderer3D.init();
         Input.registerKey();
     }
 
