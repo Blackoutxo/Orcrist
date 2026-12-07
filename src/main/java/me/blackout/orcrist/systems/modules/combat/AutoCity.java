@@ -8,6 +8,7 @@ package me.blackout.orcrist.systems.modules.combat;
 import me.blackout.orcrist.eventBus.EventHandler;
 import me.blackout.orcrist.events.Renderer3DEvent;
 import me.blackout.orcrist.events.TickEvent;
+import me.blackout.orcrist.renderer.ShapeMode;
 import me.blackout.orcrist.settings.*;
 import me.blackout.orcrist.systems.modules.Category;
 import me.blackout.orcrist.systems.modules.Module;
@@ -362,11 +363,10 @@ public class AutoCity extends Module {
 //        return Math.max(1, (int) Math.ceil(0.6999 / progress));
 //    }
 
-
     @EventHandler
     private void onRender3D(Renderer3DEvent event) {
         if (cityPos == null) return;
-        Renderer3D.box(cityPos, new Color(84, 47, 182, 100).getRGB());
+        Renderer3D.box(cityPos, new Color(84, 47, 182, 80).getRGB(), new Color(89, 32, 234).getRGB(), ShapeMode.Both);
     }
 
     public enum HitMode {
