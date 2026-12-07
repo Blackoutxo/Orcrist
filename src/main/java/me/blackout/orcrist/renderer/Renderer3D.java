@@ -6,12 +6,16 @@
 package me.blackout.orcrist.renderer;
 
 import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import me.blackout.orcrist.Orcrist;
 import me.blackout.orcrist.events.Renderer3DEvent;
 import net.fabricmc.fabric.api.client.rendering.v1.level.*;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -27,8 +31,9 @@ public class Renderer3D {
 
     private static final RenderPipeline LINE_PIPELINE = RenderPipelines.register(
             RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
-                    .withLocation(Identifier.fromNamespaceAndPath("orcrist", "pipeline/filled_through_walls"))
+                    .withLocation(Identifier.fromNamespaceAndPath("orcrist", "pipeline/lines_through_walls"))
                     .withDepthStencilState(Optional.empty())
+                    .withColorTargetState(0, new ColorTargetState(BlendFunction.TRANSLUCENT))
                     .build()
     );
 
@@ -75,12 +80,12 @@ public class Renderer3D {
             line(x1, y1, z1, x2, y2, z2, lineColor);
             line(x2, y2, z2, x3, y3, z3, lineColor);
             line(x3, y3, z3, x4, y4, z4, lineColor);
-            line(x4, y4, z4, x1, y1, z2, lineColor);
+            line(x4, y4, z4, x1, y1, z1, lineColor);
         }
     }
 
     private static void boxSides(double x1, double y1, double z1, double x2, double y2, double z2, int color, int exclude) {
-        if (Dir.isNot(exclude, Dir.SOUTH)) quad(x1,y1,z2, x2,y1,z2, x1,y2,z2, x2,y2,z2, color);
+        if (Dir.isNot(exclude, Dir.SOUTH)) quad(x1,y1,z2, x2,y1,z2, x2,y2,z2, x1,y2,z2, color);
         if (Dir.isNot(exclude, Dir.NORTH)) quad(x2,y1,z1, x1,y1,z1, x1,y2,z1, x2,y2,z1, color);
         if (Dir.isNot(exclude, Dir.WEST))  quad(x1,y1,z1, x1,y1,z2, x1,y2,z2, x1,y2,z1, color);
         if (Dir.isNot(exclude, Dir.EAST))  quad(x2,y1,z2, x2,y1,z1, x2,y2,z1, x2,y2,z2, color);
@@ -97,7 +102,7 @@ public class Renderer3D {
 
         edge(exclude, Dir.EAST, Dir.NORTH, x2,y1,z1, x2,y2,z1, color);
         edge(exclude, Dir.WEST, Dir.NORTH, x1,y1,z1, x1,y2,z1, color);
-        edge(exclude, Dir.EAST, Dir.SOUTH, x2,y1,z1, x2,y2,z2, color);
+        edge(exclude, Dir.EAST, Dir.SOUTH, x2,y1,z2, x2,y2,z2, color);
         edge(exclude, Dir.WEST, Dir.SOUTH, x1,y1,z2, x1,y2,z2, color);
 
         edge(exclude, Dir.WEST, Dir.DOWN, x1,y1,z1, x1,y1,z2, color);
@@ -110,8 +115,26 @@ public class Renderer3D {
         if (Dir.isNot(exclude, faceA) && Dir.isNot(exclude, faceB)) line(x1, y1, z1, x2, y2, z2, color);
     }
 
-    public static void box(double x1, double y1, double z1, double x2, double y2, double z2, int color, ShapeMode mode) {
+    // Accessables
+    public static void box(double x1, double y1, double z1, double x2, double y2, double z2, int sideColor, int lineColor, ShapeMode mode, int exclude) {
+        if (mode.line()) boxLines(x1, y1, z1, x2, y2, z2, lineColor, exclude);
+        if (mode.sides()) boxSides(x1, y1, z1, x2, y2, z2, sideColor, exclude);
+    }
 
+    public static void box(AABB b, int sideColor, int lineColor, ShapeMode mode, int exclude) {
+        box(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, sideColor, lineColor, mode, exclude);
+    }
+
+    public static void box(AABB b, int sideColor, int lineColor, ShapeMode mode) {
+        box(b, sideColor, lineColor, mode, Dir.NONE);
+    }
+
+    public static void box(BlockPos pos, int sideColor, int lineColor, ShapeMode mode, int exclude) {
+        box(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1, sideColor, lineColor, mode, exclude);
+    }
+
+    public static void box(BlockPos pos, int sideColor, int lineColor, ShapeMode mode) {
+        box(pos, sideColor, lineColor, mode, Dir.NONE);
     }
 
     // Extraction
@@ -120,7 +143,7 @@ public class Renderer3D {
             Orcrist.EVENT_BUS.post(Renderer3DEvent.get());
         } catch(RuntimeException e) {
             long now = System.currentTimeMillis();
-            if (now - lastError > 5000) { // one print per 5s instead of one per frame
+            if (now - lastError > 5000) {
                 lastError = now;
                 e.printStackTrace();
             }
