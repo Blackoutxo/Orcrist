@@ -30,13 +30,17 @@ public class Batch {
     private final StagedVertexBuffer buffer;
     private final boolean lines;
 
-    private static VertexList queue = new VertexList();
-    private static VertexList frame = new VertexList();
-    private static StagedVertexBuffer.Draw draw;
+    private VertexList queue = new VertexList();
+    private VertexList frame = new VertexList();
+    private StagedVertexBuffer.Draw draw;
+
+    private final String name;
 
     public Batch(String name, RenderPipeline pipeline, boolean lines) {
         this.pipeline = pipeline;
         this.lines = lines;
+
+        this.name = name;
         this.buffer = new StagedVertexBuffer(() -> name, RenderType.SMALL_BUFFER_SIZE);
     }
 
@@ -52,7 +56,7 @@ public class Batch {
         queue = frame;
         frame = t;
 
-        frame.clear();
+        queue.clear();
     }
 
     void prepare(Vec3 cam) {
@@ -67,25 +71,32 @@ public class Batch {
                 primitive == PrimitiveTopology.QUADS ? RenderSystem.getProjectionType().vertexSorting() : null);
 
         VertexConsumer builder = buffer.getVertexBuilder(d);
-        if (lines); // emitLines or quads
+        if (lines) emitLines(builder, cam); else emitQuads(builder, cam);
 
         buffer.upload();
         draw = d;
     }
 
-    private void emitLines(VertexConsumer vc, Vec3 cam) {
-        float width = mc.getWindow().getAppropriateLineWidth();
+    private void emitQuads(VertexConsumer vc, Vec3 cam) {
+        for (int i = 0; i < frame.count; i++) {
+            int p = i * 3;
+            vc.addVertex((float) (frame.pos[p] - cam.x), (float) (frame.pos[p + 1] - cam.y), (float) (frame.pos[p + 2] - cam.z)).setColor(frame.argb[i]);
+        }
+    }
 
-        for (int i = 0; i + 1 < queue.count; i += 2) {
+    private void emitLines(VertexConsumer vc, Vec3 cam) {
+        float width = mc.getWindow().getAppropriateLineWidth() + 0.3f;
+
+        for (int i = 0; i + 1 < frame.count; i += 2) {
             int p = i * 3;
 
-            float ax = (float) (queue.pos[p] - cam.x),
-                    ay = (float) (queue.pos[p + 1] - cam.y),
-                    az = (float) (queue.pos[p + 2] - cam.z);
+            float ax = (float) (frame.pos[p] - cam.x),
+                    ay = (float) (frame.pos[p + 1] - cam.y),
+                    az = (float) (frame.pos[p + 2] - cam.z);
 
-            float bx = (float) (queue.pos[p + 3] - cam.x),
-                    by = (float) (queue.pos[p + 4] - cam.y),
-                    bz = (float) (queue.pos[p + 5] - cam.z);
+            float bx = (float) (frame.pos[p + 3] - cam.x),
+                    by = (float) (frame.pos[p + 4] - cam.y),
+                    bz = (float) (frame.pos[p + 5] - cam.z);
 
             // Dist between
             float dx = bx - ax, dy = by - ay, dz = bz - az;
@@ -94,7 +105,8 @@ public class Batch {
             if (len < 1.0e-6f) continue;
             dx /= len; dy /= len; dz /= len;
 
-            vc.addVertex(ax, ay, az).setColor(queue.argb[i]).setNormal(dx, dy, dz).setLineWidth(width);
+            vc.addVertex(ax, ay, az).setColor(frame.argb[i]).setNormal(dx, dy, dz).setLineWidth(width);
+            vc.addVertex(bx, by, bz).setColor(frame.argb[i + 1]).setNormal(dx, dy, dz).setLineWidth(width);
         }
     }
 
@@ -108,11 +120,17 @@ public class Batch {
         GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), COLOR_MODULATOR, MODEL_OFFSET, TEXTURE_MATRIX);
 
         pass.pushDebugGroup(() -> "Orcrist Renderer3D");
-        pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+
+        try {
+            pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+        } catch (IllegalStateException e) {
+            throw new IllegalStateException("Batch '" + name + "' pipeline mismatch!");
+        }
 
         RenderSystem.bindDefaultUniforms(pass);
         pass.setUniform("DynamicTransforms", transforms);
         pass.setVertexBuffer(0, info.vertexBuffer().slice());
+
         pass.setIndexBuffer(info.indexBuffer(), info.indexType());
         pass.drawIndexed(info.indexCount(), 1, info.firstIndex(), info.baseVertex(), 0);
 
