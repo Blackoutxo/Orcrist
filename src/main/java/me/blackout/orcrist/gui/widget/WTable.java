@@ -15,7 +15,7 @@ import net.minecraft.client.input.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Wtable extends WScrollable {
+public class WTable extends WScrollable {
     public static final int ROW_H = 20, STEP = ROW_H + GuiValues.GAP;
 
     private record Row(String name, Widget cell) {}
@@ -26,7 +26,7 @@ public class Wtable extends WScrollable {
 
     private Widget pressed, focusedCell;
 
-    public Wtable(GuiRenderer renderer, double label) {
+    public WTable(GuiRenderer renderer, double label) {
         this.renderer = renderer;
         this.label = label;
     }
@@ -68,7 +68,7 @@ public class Wtable extends WScrollable {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (!contains(mouseX, mouseY)) return false;
+        if (!contains(mouseX, mouseY)) { setCellFocus(null); return false; }
 
         place();
 
