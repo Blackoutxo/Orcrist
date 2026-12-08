@@ -42,6 +42,7 @@ public class WBool extends Widget {
     public boolean mouseClicked(double mouseX, double mouseY, int b) {
         if (b == InputConstants.MOUSE_BUTTON_LEFT) bool.toggle();
         else if (b == InputConstants.MOUSE_BUTTON_RIGHT) bool.reset();
+        else return false;
         return true;
     }
 }
