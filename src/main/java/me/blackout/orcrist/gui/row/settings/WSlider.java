@@ -80,7 +80,7 @@ public class WSlider extends Widget {
         double n = supplier.getAsDouble();
         if (n != lastShown) {
             lastShown = n;
-            shownText = Utils.format(n, 2);
+            shownText = Utils.format(n, decimals);
         }
 
         return shownText;
@@ -91,6 +91,12 @@ public class WSlider extends Widget {
         consumer.accept(Utils.round(min + p * (max - min), decimals));
     }
 
+    private void commit() {
+        double n;
+        try { n = editor.commit(); } catch (NumberFormatException e) { return; }
+        consumer.accept(Utils.round(Math.max(min, Math.min(max, n)), decimals));
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
@@ -98,7 +104,7 @@ public class WSlider extends Widget {
             return true;
         }
 
-        if (button == InputConstants.MOUSE_BUTTON_LEFT) return false;
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return false;
 
         if (mouseX >= boxX()) {
             editor.begin(shownValue());
@@ -142,11 +148,5 @@ public class WSlider extends Widget {
     public void onFocusChange(boolean focused) {
         super.onFocusChange(focused);
         if (!focused && editor.isActive()) editor.cancel();
-    }
-
-    private void commit() {
-        double n = editor.commit();
-        if (Double.isNaN(n)) return;
-        consumer.accept(Utils.round(Math.max(min, Math.min(max, n)), decimals));
     }
 }
