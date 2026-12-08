@@ -6,8 +6,7 @@
 package me.blackout.orcrist.gui.widget;
 
 import me.blackout.orcrist.gui.GuiRenderer;
-import me.blackout.orcrist.gui.row.SettingRow;
-import me.blackout.orcrist.gui.row.SettingRows;
+import me.blackout.orcrist.gui.row.Cells;
 import me.blackout.orcrist.gui.utils.GuiValues;
 import me.blackout.orcrist.systems.modules.Module;
 import me.blackout.orcrist.renderer.Renderer2D;
@@ -17,38 +16,44 @@ import net.minecraft.client.input.KeyEvent;
 
 import java.awt.*;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class WSettingsList extends WScrollable {
-    private static final int STEP = SettingRow.HEIGHT + GuiValues.GAP;
-
     private final GuiRenderer renderer;
-    private final Map<Module, List<SettingRow>> rowCache = new HashMap<>();
-    private Module lastSelected;
+    private final Map<Module, WTable> tables = new HashMap<>();
+
+    private WTable last;
 
     public WSettingsList(GuiRenderer renderer) {
         this.renderer = renderer;
     }
 
-    private List<SettingRow> rows() {
-        if (renderer.selected == null) return List.of();
-        return rowCache.computeIfAbsent(renderer.selected, SettingRows::createFor);
+    private WTable table() {
+        Module selected = renderer.selected;
+        if (selected == null) return null;
+
+        return tables.computeIfAbsent(selected, m -> {
+            WTable t = new WTable(renderer, 0.38);
+            Cells.fill(t, m);
+            return t;
+        });
     }
 
     @Override
     public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (renderer.selected == null) return;
+        WTable table = table();
 
-        if (renderer.selected != lastSelected) {
-            scroll = 0;
-            lastSelected = renderer.selected;
+        if (table != null) {
+            if (last != null) last.onFocusChange(false);
+            last = table;
         }
 
-        List<SettingRow> rows = rows();
-        clampScroll(rows.size() * STEP);
+        if (table == null) return;
 
-        Renderer2D.startScissor(graphics, x, y, w, h);
+        table.setBound(x, y, w, h);
+        table.render(graphics , x, y);
+
+//        Renderer2D.startScissor(graphics, x, y, w, h);
 
         // Description
 //        renderer.text(graphics, lastSelected.description, x, y, 7, GuiValues.TEXT);
@@ -56,20 +61,20 @@ public class WSettingsList extends WScrollable {
 //        Renderer2D.horizontalGradient(graphics, x + w, y + 10, (x + w) - ((double) w / 2), y + 9, new Color(255, 255, 255), new Color(255, 255, 255, 10));
 
 //        SettingRow hovered = null;
-        int rowY = y - scroll;
-
-        for (SettingRow row : rows) {
-            if (rowY + SettingRow.HEIGHT >= y && rowY <= y + h) {
-                row.render(graphics, x, rowY, w, mouseX, mouseY);
+//        int rowY = y - scroll;
+//
+//        for (Cell row : rows) {
+//            if (rowY + Cell.HEIGHT >= y && rowY <= y + h) {
+//                row.render(graphics, x, rowY, w, mouseX, mouseY);
 
 //                int nameWidth = renderer.width(row.name(), 9);
 //                if (contains(mouseX, mouseY) && Utils.hovered(mouseX, mouseY, x, rowY, nameWidth, SettingRow.HEIGHT)) hovered = row;
-            }
-
-            rowY += STEP;
-        }
-
-        Renderer2D.stopScissor(graphics);
+//            }
+//
+//            rowY += STEP;
+//        }
+//
+//        Renderer2D.stopScissor(graphics);
 
 //        if (hovered != null) drawToolTip(graphics, hovered.description(), mouseX, mouseY);
     }
@@ -93,42 +98,30 @@ public class WSettingsList extends WScrollable {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        List<SettingRow> rows = rows();
-        int clickIndex = -1;
+        WTable table = table();
+        return table != null ? table.mouseClicked(mouseX, mouseY, button) : contains(mouseX, mouseY);
+    }
 
-        if (contains(mouseX, mouseY)) {
-            int relP = (int) (mouseY - (y - scroll));
-            int index = relP / STEP;
-
-            if (index >= 0 && index < rows.size() && relP % STEP < SettingRow.HEIGHT) clickIndex = index;
-        }
-
-        for (int i = 0; i < rows.size(); i++) {
-            if (i != clickIndex) rows.get(i).onFocusLost();
-        }
-
-        if (clickIndex >= 0) return rows.get(clickIndex).click(mouseX, button, x, w);
-
-        return contains(mouseX, mouseY);
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        WTable table = table();
+        return table != null && table.mouseScrolled(mouseX, mouseY, amount);
     }
 
     @Override
     public void mouseReleased() {
-        for (SettingRow row : rows()) row.mouseReleased();
+        for (WTable table : tables.values()) table.mouseReleased();
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        for (SettingRow row : rows()) {
-            if (row.keyPressed(event)) return true;
-        }
-
-        return false;
+        WTable table = table();
+        return table != null && table.keyPressed(event);
     }
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        for (SettingRow row : rows()) if (row.charTyped(event)) return true;
-        return false;
+        WTable table = table();
+        return table != null && table.charTyped(event);
     }
 }
