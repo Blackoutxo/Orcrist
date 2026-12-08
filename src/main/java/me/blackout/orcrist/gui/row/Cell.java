@@ -11,12 +11,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 
-public abstract class SettingRow {
+public abstract class Cell {
     public static final int HEIGHT = 20;
 
     protected final Setting<?> setting;
 
-    protected SettingRow(Setting<?> setting) {
+    protected Cell(Setting<?> setting) {
         this.setting = setting;
     }
 
