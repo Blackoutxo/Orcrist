@@ -3,11 +3,9 @@
  * Copyright (c) Blackoutxo
  */
 
-package me.blackout.orcrist.gui.row;
+package me.blackout.orcrist.gui.utils;
 
-import me.blackout.orcrist.gui.row.settings.*;
-import me.blackout.orcrist.gui.widget.WTable;
-import me.blackout.orcrist.gui.widget.Widget;
+import me.blackout.orcrist.gui.widget.*;
 import me.blackout.orcrist.settings.*;
 import me.blackout.orcrist.systems.modules.Module;
 

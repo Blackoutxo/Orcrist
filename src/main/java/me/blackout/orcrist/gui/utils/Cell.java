@@ -3,7 +3,7 @@
  * Copyright (c) Blackoutxo
  */
 
-package me.blackout.orcrist.gui.row;
+package me.blackout.orcrist.gui.utils;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import me.blackout.orcrist.settings.Setting;
