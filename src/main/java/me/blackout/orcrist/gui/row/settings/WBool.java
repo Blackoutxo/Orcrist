@@ -24,7 +24,7 @@ public class WBool extends Widget {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, int x, int y) {
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         boolean on = bool.get();
         knob = Utils.animate(knob, on ? 1 : 0, 18);
 

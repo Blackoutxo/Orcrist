@@ -20,7 +20,7 @@ public abstract class WLabel extends Widget {
     protected Color color() { return new Color(255, 255,255); }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, int x, int y) {
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         Renderer2D.quadWH(graphics, x, y, w, h, GuiValues.ROW);
 
         String value = valueText();

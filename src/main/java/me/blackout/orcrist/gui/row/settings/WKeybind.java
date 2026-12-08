@@ -12,14 +12,11 @@ import net.minecraft.client.input.KeyEvent;
 
 import java.awt.*;
 
-public class KeybindRow extends LabelRow {
+public class WKeybind extends WLabel {
     private final KeybindSetting keyBind;
     private boolean listening;
 
-    //private final GuiRenderer renderer = new GuiRenderer();
-
-    public KeybindRow(KeybindSetting setting) {
-        super(setting);
+    public WKeybind(KeybindSetting setting) {
         this.keyBind = setting;
     }
 
@@ -34,8 +31,9 @@ public class KeybindRow extends LabelRow {
     }
 
     @Override
-    protected boolean onLeft(double mouseX, int x, int w) {
-        listening = !listening;
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) listening = !listening;
+        else if (button == InputConstants.MOUSE_BUTTON_RIGHT) keyBind.unbind();
         return true;
     }
 
@@ -50,5 +48,11 @@ public class KeybindRow extends LabelRow {
 
         listening = false;
         return true;
+    }
+
+    @Override
+    public void onFocusChange(boolean focused) {
+        super.onFocusChange(focused);
+        if (!focused) listening = false;
     }
 }

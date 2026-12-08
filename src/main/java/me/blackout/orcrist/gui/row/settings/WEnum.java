@@ -5,13 +5,13 @@
 
 package me.blackout.orcrist.gui.row.settings;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import me.blackout.orcrist.settings.EnumSetting;
 
-public class EnumRow<E extends Enum<E>> extends LabelRow {
+public class WEnum<E extends Enum<E>> extends WLabel {
     private final EnumSetting<E> setting;
 
-    public EnumRow(EnumSetting<E> setting) {
-        super(setting);
+    public WEnum(EnumSetting<E> setting) {
         this.setting = setting;
     }
 
@@ -21,14 +21,10 @@ public class EnumRow<E extends Enum<E>> extends LabelRow {
     }
 
     @Override
-    public boolean onLeft(double mouseX, int x, int w) {
-        setting.cycle();
-        return true;
-    }
-
-    @Override
-    public boolean onRight() {
-        setting.prev();
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) setting.cycle();
+        else if (button == InputConstants.MOUSE_BUTTON_RIGHT) setting.prev();
+        else return false;
         return true;
     }
 }
