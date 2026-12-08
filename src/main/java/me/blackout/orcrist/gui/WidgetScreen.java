@@ -49,7 +49,7 @@ public abstract class WidgetScreen extends Screen {
 
     @Override
     protected void init() {
-
+        setFocus(null);
         pressed = null;
         widgets.clear();
         build();
@@ -58,8 +58,8 @@ public abstract class WidgetScreen extends Screen {
 
     @Override
     public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        for (Widget widget : widgets) widget.render(graphics, mouseX, mouseY);
         super.extractRenderState(graphics, mouseX, mouseY, delta);
+        for (Widget widget : widgets) widget.render(graphics, mouseX, mouseY);
     }
 
     public void focusWidget(Widget widget) { setFocus(widget); }
@@ -87,6 +87,16 @@ public abstract class WidgetScreen extends Screen {
 
         setFocus(null);
         return super.mouseClicked(event, click);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        for (int i = widgets.size() - 1; i >= 0; i--) {
+            Widget widget = widgets.get(i);
+            if (widget.contains(mouseX, mouseY) && widget.mouseScrolled(mouseX, mouseY, scrollY)) return true;
+        }
+
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
