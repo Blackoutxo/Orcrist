@@ -5,6 +5,7 @@
 
 package me.blackout.orcrist.gui.widget;
 
+import me.blackout.orcrist.gui.WidgetScreen;
 import me.blackout.orcrist.utils.Utils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
@@ -12,6 +13,9 @@ import net.minecraft.client.input.KeyEvent;
 
 public abstract class Widget {
     protected int x, y, w, h;
+    private boolean focused;
+
+    private WidgetScreen screen;
 
     public void setBound(int x, int y, int w, int h) {
         this.x = x;
@@ -27,8 +31,18 @@ public abstract class Widget {
     public abstract void render(GuiGraphicsExtractor graphics, int x, int y);
 
     public boolean mouseClicked(double x, double y, int button) { return false; }
+    public void mouseDragged(double x, double y) {}
     public void mouseReleased() {}
     public boolean mouseScrolled(double x, double y, double amount) { return false; }
+
     public boolean keyPressed(KeyEvent event) { return false; }
     public boolean charTyped(CharacterEvent event) { return false; }
+
+    public boolean wantsTextInput() { return false; }
+    public boolean focused() { return focused; }
+    public void onFocusChange(boolean focused) { this.focused = focused; }
+
+    protected void focus() { if (screen != null); }
+
+    public final void attach(WidgetScreen screen) { this.screen = screen; }
 }
