@@ -35,6 +35,7 @@ public abstract class WidgetScreen extends Screen {
 
     protected abstract void build();
     protected abstract void layout();
+    protected abstract void onClosed();
 
     protected <T extends Widget> T add(T widget) {
         widget.attach(this);
@@ -119,5 +120,20 @@ public abstract class WidgetScreen extends Screen {
     public boolean charTyped(CharacterEvent event) {
         if (focused != null && focused.charTyped(event)) return true;
         return super.charTyped(event);
+    }
+
+    @Override
+    public void onClose() {
+        open(parent);
+    }
+
+    @Override
+    public void removed() {
+        if (closed) return;
+        closed = true;
+
+        setFocus(null);
+        onClosed();
+        super.removed();
     }
 }
