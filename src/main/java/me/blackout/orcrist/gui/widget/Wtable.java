@@ -7,7 +7,10 @@ package me.blackout.orcrist.gui.widget;
 
 import me.blackout.orcrist.gui.GuiRenderer;
 import me.blackout.orcrist.gui.utils.GuiValues;
+import me.blackout.orcrist.renderer.Renderer2D;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +48,63 @@ public class Wtable extends WScrollable {
 
     @Override
     public void render(GuiGraphicsExtractor graphics, int x, int y) {
+        clampScroll(rows.size() * STEP);
 
+        // Place Widgets
+        place();
+
+        Renderer2D.startScissor(graphics, x, y, w, h);
+
+        for (Row row : rows) {
+            int rowY = row.cell.y;
+            if (rowY + ROW_H < y || rowY + ROW_H > y) continue;
+
+            renderer.text(graphics, row.name, x + 1, rowY, 9, GuiValues.TEXT);
+            row.cell.render(graphics, x, y);
+        }
+
+        Renderer2D.stopScissor(graphics);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (!contains(mouseX, mouseY)) return false;
+
+        place();
+
+        for (Row row : rows) {
+            if (row.cell.contains(mouseX, mouseY) && row.cell.mouseClicked(x, y, button)) {
+                pressed = row.cell;
+                setCellFocus(row.cell);
+                return true;
+            }
+        }
+
+        setCellFocus(null);
+        return true;
+    }
+
+    @Override
+    public void mouseDragged(double x, double y) {
+        if (pressed != null) pressed.mouseDragged(x, y);
+    }
+
+    @Override
+    public void mouseReleased() {
+        if (pressed != null) pressed.mouseReleased();
+        pressed = null;
+    }
+
+    @Override public boolean keyPressed(KeyEvent event) { return (focusedCell != null && focusedCell.keyPressed(event)); }
+    @Override public boolean charTyped(CharacterEvent event) { return (focusedCell != null && focusedCell.charTyped(event)); }
+
+    @Override public boolean wantsTextInput() { return focusedCell != null && focusedCell.wantsTextInput(); }
+    @Override public void onFocusChange(boolean focused) { if (!focused) setCellFocus(null); super.onFocusChange(false); }
+
+    private void setCellFocus(Widget cell) {
+        if (focusedCell == cell) return;
+        if (focusedCell != null) focusedCell.onFocusChange(false);
+        focusedCell = cell;
+        if (cell != null) cell.onFocusChange(true);
     }
 }
