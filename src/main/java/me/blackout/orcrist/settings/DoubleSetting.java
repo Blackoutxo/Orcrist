@@ -59,9 +59,7 @@ public class DoubleSetting extends Setting<Double> {
         }
 
         public DoubleSetting build() {
-            if (name.isBlank())
-                throw new IllegalStateException("Setting name cannot be blank");
-
+            if (name.isBlank()) throw new IllegalStateException("Setting name cannot be blank");
             return new DoubleSetting(this);
         }
     }
