@@ -41,7 +41,7 @@ public class WTable extends WScrollable {
         int rowY = y - scroll;
 
         for (Row row : rows) {
-            row.cell.setBound(x, rowY, w - labelW, ROW_H);
+            row.cell.setBound(x + labelW, rowY, w - labelW, ROW_H);
             rowY += STEP;
         }
     }
@@ -57,9 +57,9 @@ public class WTable extends WScrollable {
 
         for (Row row : rows) {
             int rowY = row.cell.y;
-            if (rowY + ROW_H < y || rowY + ROW_H > y) continue;
+            if (rowY + ROW_H < y || rowY > y + h) continue;
 
-            renderer.text(graphics, row.name, x + 1, rowY, 9, GuiValues.TEXT);
+            renderer.text(graphics, row.name, x + 1, rowY + (ROW_H - 9) / 2, 9, GuiValues.TEXT);
             row.cell.render(graphics, x, y);
         }
 
