@@ -5,41 +5,31 @@
 
 package me.blackout.orcrist.gui.row.settings;
 
-import me.blackout.orcrist.gui.GuiRenderer;
-import me.blackout.orcrist.gui.row.SettingRow;
+import com.mojang.blaze3d.platform.InputConstants;
 import me.blackout.orcrist.gui.utils.GuiValues;
+import me.blackout.orcrist.gui.widget.Widget;
 import me.blackout.orcrist.settings.BoolSetting;
 import me.blackout.orcrist.utils.Utils;
 import me.blackout.orcrist.renderer.Renderer2D;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-import java.awt.*;
-
-public class BoolRow extends SettingRow {
+public class WBool extends Widget {
     private final int P_WIDTH = 12, P_HEIGHT = 10, KNOB = 8;
-    // Pill is the knob's sliding place
-
     private final BoolSetting bool;
-    private final GuiRenderer renderer = new GuiRenderer();
-
     private double knob;
 
-    public BoolRow(BoolSetting setting) {
-        super(setting);
+    public WBool(BoolSetting setting) {
         this.bool = setting;
-
         this.knob = setting.get() ? 1 : 0;
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, int x, int y, int w, int mouseX, int mouseY) {
+    public void render(GuiGraphicsExtractor graphics, int x, int y) {
         boolean on = bool.get();
-        renderer.text(graphics, bool.name, x + 1, y + (HEIGHT - 9) / 2, 9, on ? new Color(255, 255, 255) : new Color(255, 255, 255).darker());
-
         knob = Utils.animate(knob, on ? 1 : 0, 18);
 
         int px = x + w - 5 - P_WIDTH;
-        int py = y + (HEIGHT - P_HEIGHT) / 2;
+        int py = y + (h - P_HEIGHT) / 2;
 
         Renderer2D.quadRoundedH(graphics, px, py, P_WIDTH, P_HEIGHT, on ? GuiValues.BTN_ON : GuiValues.BTN_OFF);
 
@@ -49,8 +39,9 @@ public class BoolRow extends SettingRow {
     }
 
     @Override
-    protected boolean onLeft(double mouseX, int x, int w) {
-        bool.toggle();
+    public boolean mouseClicked(double mouseX, double mouseY, int b) {
+        if (b == InputConstants.MOUSE_BUTTON_LEFT) bool.toggle();
+        else if (b == InputConstants.MOUSE_BUTTON_RIGHT) bool.reset();
         return true;
     }
 }
