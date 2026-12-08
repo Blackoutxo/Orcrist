@@ -42,7 +42,7 @@ public abstract class Widget {
     public boolean focused() { return focused; }
     public void onFocusChange(boolean focused) { this.focused = focused; }
 
-    protected void focus() { if (screen != null); }
+    protected void focus() { if (screen != null) screen.focusWidget(this); }
 
     public final void attach(WidgetScreen screen) { this.screen = screen; }
 }
