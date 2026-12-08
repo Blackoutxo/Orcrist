@@ -6,7 +6,7 @@
 package me.blackout.orcrist.gui.widget;
 
 import me.blackout.orcrist.gui.GuiRenderer;
-import me.blackout.orcrist.gui.row.Cells;
+import me.blackout.orcrist.gui.utils.Cells;
 import me.blackout.orcrist.gui.utils.GuiValues;
 import me.blackout.orcrist.systems.modules.Module;
 import me.blackout.orcrist.renderer.Renderer2D;
@@ -43,7 +43,7 @@ public class WSettingsList extends WScrollable {
     public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         WTable table = table();
 
-        if (table != null) {
+        if (table != last) {
             if (last != null) last.onFocusChange(false);
             last = table;
         }
@@ -51,7 +51,7 @@ public class WSettingsList extends WScrollable {
         if (table == null) return;
 
         table.setBound(x, y, w, h);
-        table.render(graphics , x, y);
+        table.render(graphics , mouseX, mouseY);
 
 //        Renderer2D.startScissor(graphics, x, y, w, h);
 
