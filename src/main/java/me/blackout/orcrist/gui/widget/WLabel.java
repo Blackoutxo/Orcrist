@@ -3,7 +3,7 @@
  * Copyright (c) Blackoutxo
  */
 
-package me.blackout.orcrist.gui.row.settings;
+package me.blackout.orcrist.gui.widget;
 
 import me.blackout.orcrist.gui.GuiRenderer;
 import me.blackout.orcrist.gui.utils.GuiValues;
@@ -24,6 +24,6 @@ public abstract class WLabel extends Widget {
         Renderer2D.quadWH(graphics, x, y, w, h, GuiValues.ROW);
 
         String value = valueText();
-        renderer.text(graphics, value, x + w - 8 - renderer.width(value, 9), y + (h - 11) / 2, 9, color());
+        renderer.text(graphics, value, x + w - 8 - renderer.width(value, 9), y + (h - 9) / 2, 9, color());
     }
 }
