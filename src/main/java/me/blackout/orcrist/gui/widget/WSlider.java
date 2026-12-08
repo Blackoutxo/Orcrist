@@ -3,13 +3,12 @@
  * Copyright (c) Blackoutxo
  */
 
-package me.blackout.orcrist.gui.row.settings;
+package me.blackout.orcrist.gui.widget;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import me.blackout.orcrist.gui.GuiRenderer;
 import me.blackout.orcrist.gui.utils.GuiValues;
 import me.blackout.orcrist.gui.utils.NumberEditor;
-import me.blackout.orcrist.gui.widget.Widget;
 import me.blackout.orcrist.utils.Utils;
 import me.blackout.orcrist.renderer.Renderer2D;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -30,7 +29,7 @@ public class WSlider extends Widget {
     private final DoubleConsumer consumer;
     private final Runnable resetter;
 
-    private int NAME_W = 45, BOX_W = 30, PAD = 4;
+    private final int BOX_W = 30, PAD = 4;
 
     private double fill;
     private boolean dragging;
