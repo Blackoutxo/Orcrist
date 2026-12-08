@@ -15,6 +15,8 @@ import net.minecraft.client.input.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 
+import static me.blackout.orcrist.Orcrist.mc;
+
 public class WTable extends WScrollable {
     public static final int ROW_H = 20, STEP = ROW_H + GuiValues.GAP;
 
@@ -47,7 +49,7 @@ public class WTable extends WScrollable {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, int x, int y) {
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         clampScroll(rows.size() * STEP);
 
         // Place Widgets
@@ -60,7 +62,7 @@ public class WTable extends WScrollable {
             if (rowY + ROW_H < y || rowY > y + h) continue;
 
             renderer.text(graphics, row.name, x + 1, rowY + (ROW_H - 9) / 2, 9, GuiValues.TEXT);
-            row.cell.render(graphics, x, y);
+            row.cell.render(graphics, mouseX, mouseY);
         }
 
         Renderer2D.stopScissor(graphics);
@@ -73,7 +75,7 @@ public class WTable extends WScrollable {
         place();
 
         for (Row row : rows) {
-            if (row.cell.contains(mouseX, mouseY) && row.cell.mouseClicked(x, y, button)) {
+            if (row.cell.contains(mouseX, mouseY) && row.cell.mouseClicked(mouseX, mouseY, button)) {
                 pressed = row.cell;
                 setCellFocus(row.cell);
                 return true;
@@ -85,8 +87,8 @@ public class WTable extends WScrollable {
     }
 
     @Override
-    public void mouseDragged(double x, double y) {
-        if (pressed != null) pressed.mouseDragged(x, y);
+    public void mouseDragged(double mouseX, double mouseY) {
+        if (pressed != null) pressed.mouseDragged(mouseX, mouseY);
     }
 
     @Override
@@ -106,5 +108,6 @@ public class WTable extends WScrollable {
         if (focusedCell != null) focusedCell.onFocusChange(false);
         focusedCell = cell;
         if (cell != null) cell.onFocusChange(true);
+        mc.onTextInputFocusChange(mc.gui.screen(), focusedCell != null && focusedCell.wantsTextInput());
     }
 }
