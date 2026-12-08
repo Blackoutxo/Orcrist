@@ -3,7 +3,7 @@
  * Copyright (c) Blackoutxo
  */
 
-package me.blackout.orcrist.gui.row.settings;
+package me.blackout.orcrist.gui.widget;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import me.blackout.orcrist.settings.EnumSetting;
