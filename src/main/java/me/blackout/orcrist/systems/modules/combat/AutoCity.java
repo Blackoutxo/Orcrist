@@ -266,7 +266,7 @@ public class AutoCity extends Module {
                 if (swing.get()) PlayerUtils.swing(InteractionHand.MAIN_HAND);
 
                 if (mode.get() == HitMode.Packet) {
-                    if (!creative) InvUtils.setSlot(prevSlot);
+                    //if (!creative) InvUtils.setSlot(prevSlot);
 
                     if (++attempts > 3) {
                         info("Server rejected block breaking, disabling.");
