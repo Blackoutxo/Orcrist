@@ -13,8 +13,8 @@ public abstract class WScrollable extends Widget {
     }
 
     @Override
-    public boolean mouseScrolled(double x, double y, double amount) {
-        if (!contains(x, y)) return false;
+    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        if (!contains(mouseX, mouseY)) return false;
         scroll += (int) (-Math.signum(amount) * 20);
         return true;
     }
