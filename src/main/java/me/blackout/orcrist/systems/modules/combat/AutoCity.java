@@ -139,9 +139,31 @@ public class AutoCity extends Module {
             .build()
     );
 
+    public final Setting<Boolean> render = add(new BoolSetting.Builder()
+            .name("Render")
+            .description("Renders blocks to be broken.")
+            .defaultValue(true)
+            .build()
+    );
+
+    public final Setting<ShapeMode> shapeMode = add(new EnumSetting.Builder<ShapeMode>()
+            .name("Shape Mode")
+            .description("Which shape to render.")
+            .defaultValue(ShapeMode.Both)
+            .build()
+    );
+
     public final Setting<Color> sideColor = add(new ColorSetting.Builder()
             .name("Side Color")
-            .defaultValue(new Color(79, 92, 171, 216))
+            .description("Color of the block sides.")
+            .defaultValue(new Color(79, 92, 171, 100))
+            .build()
+    );
+
+    public final Setting<Color> lineColor = add(new ColorSetting.Builder()
+            .name("Line Color")
+            .description("Color of the block line.")
+            .defaultValue(new Color(79, 92, 171))
             .build()
     );
 
@@ -371,8 +393,8 @@ public class AutoCity extends Module {
 
     @EventHandler
     private void onRender3D(Renderer3DEvent event) {
-        if (cityPos == null) return;
-        Renderer3D.box(cityPos, new Color(84, 47, 182, 80).getRGB(), new Color(89, 32, 234).getRGB(), ShapeMode.Both);
+        if (cityPos == null || !render.get()) return;
+        Renderer3D.box(cityPos, lineColor.get(), sideColor.get(), shapeMode.get());
     }
 
     public enum HitMode {
