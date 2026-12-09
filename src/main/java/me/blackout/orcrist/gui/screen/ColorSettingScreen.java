@@ -9,7 +9,7 @@ import me.blackout.orcrist.gui.GuiRenderer;
 import me.blackout.orcrist.gui.WidgetScreen;
 import me.blackout.orcrist.gui.utils.GuiValues;
 import me.blackout.orcrist.gui.widget.WColorQuad;
-import me.blackout.orcrist.gui.widget.color.WRainbowQuad;
+import me.blackout.orcrist.gui.widget.WRainbowQuad;
 import me.blackout.orcrist.gui.widget.WSlider;
 import me.blackout.orcrist.gui.widget.WTable;
 import me.blackout.orcrist.renderer.Renderer2D;
@@ -28,13 +28,15 @@ import static me.blackout.orcrist.Orcrist.mc;
 public class ColorSettingScreen extends WidgetScreen {
     private static final String[] Channels = {"R", "G", "B", "A"};
 
-    private static final int PW = 170, PH = 200;
+    private static final int PW = 170, PH = 300;
 
     private final ColorSetting setting;
     private final Color original;
     private final GuiRenderer renderer = new GuiRenderer();
 
     private WTable table;
+
+    private WRainbowQuad picker;
 
     public ColorSettingScreen(Screen parent, ColorSetting setting) {
         super(Component.literal("Pick Color"), parent);
@@ -46,8 +48,9 @@ public class ColorSettingScreen extends WidgetScreen {
     protected void build() {
         Utils.setHook(on -> mc.onTextInputFocusChange(this, on));
 
+        picker = add(new WRainbowQuad(setting));
+
         table = add(new WTable(renderer, 0.15));
-        table.add("", new WRainbowQuad(setting));
         table.add("Color", new WColorQuad(setting::get));
 
         for (int i = 0; i < Channels.length; i++) {
@@ -62,7 +65,8 @@ public class ColorSettingScreen extends WidgetScreen {
 
     @Override
     protected void layout() {
-        table.setBound(left() + 8, top() + 2, PW - 16, PH - 10);
+        picker.setBound(left() + 8, top() + 24, PW - 16, 136);
+        table.setBound(left() + 8, top() + 28 + 136, PW - 16, PH - 10);
     }
 
     @Override
