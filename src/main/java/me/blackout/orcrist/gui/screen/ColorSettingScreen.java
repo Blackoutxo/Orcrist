@@ -9,7 +9,7 @@ import me.blackout.orcrist.gui.GuiRenderer;
 import me.blackout.orcrist.gui.WidgetScreen;
 import me.blackout.orcrist.gui.utils.GuiValues;
 import me.blackout.orcrist.gui.widget.WColorQuad;
-import me.blackout.orcrist.gui.widget.WRainbowQuad;
+import me.blackout.orcrist.gui.widget.color.WRainbowQuad;
 import me.blackout.orcrist.gui.widget.WSlider;
 import me.blackout.orcrist.gui.widget.WTable;
 import me.blackout.orcrist.renderer.Renderer2D;
@@ -28,7 +28,7 @@ import static me.blackout.orcrist.Orcrist.mc;
 public class ColorSettingScreen extends WidgetScreen {
     private static final String[] Channels = {"R", "G", "B", "A"};
 
-    private static final int PW = 170, PH = 156;
+    private static final int PW = 170, PH = 200;
 
     private final ColorSetting setting;
     private final Color original;
@@ -48,7 +48,7 @@ public class ColorSettingScreen extends WidgetScreen {
 
         table = add(new WTable(renderer, 0.15));
         table.add("", new WRainbowQuad(setting));
-        table.add("", new WColorQuad(setting::get));
+        table.add("Color", new WColorQuad(setting::get));
 
         for (int i = 0; i < Channels.length; i++) {
             int channel = i;
@@ -62,15 +62,13 @@ public class ColorSettingScreen extends WidgetScreen {
 
     @Override
     protected void layout() {
-        table.setBound(left() + 8, top() + 2, PW - 16, PH - 30);
+        table.setBound(left() + 8, top() + 2, PW - 16, PH - 10);
     }
 
     @Override
     public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        //Renderer2D.outlinedQuad(graphics, left(), top(), PW, PH, GuiValues.C_BG, GuiValues.CARD);
         Renderer2D.quadRounded(graphics, left() + 1, top() + 1, PW + 1, PH + 1, 4, new Color(13, 14, 16, 189));
         Renderer2D.quadRounded(graphics, left(), top(), PW, PH, 4, GuiValues.CARD);
-        renderer.text(graphics, setting.name, left() + 8, top() + 7, 9, GuiValues.TEXT);
 
         super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
