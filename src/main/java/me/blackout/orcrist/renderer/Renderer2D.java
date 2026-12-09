@@ -19,6 +19,8 @@ import java.awt.*;
 import static me.blackout.orcrist.Orcrist.mc;
 
 public class Renderer2D {
+    private static final Color CHECKER_LIGHT = new Color(255, 255, 255);
+    private static final Color CHECKER_DARk = new Color(192, 192, 192);
 
     // Icons
     private static final Identifier ARROW = Identifier.fromNamespaceAndPath("orcrist", "icons/elements/arrow.png");
@@ -68,9 +70,9 @@ public class Renderer2D {
         icon(graphics, TRIANGLE, 128, x, y, size, rotation, color);
     }
 
-    // Rounded corners quads
+    // Checker board
 
-    // Horizontally rounded quads (pill shaped)
+    // Rounded corners quads
     public static void quadRoundedH(GuiGraphicsExtractor graphics, int x, int y, int width, int height, Color color) {
         circle(graphics, x, y + height / 2.0, height, color);
         circle(graphics, x + width, y + height / 2.0, height, color);
