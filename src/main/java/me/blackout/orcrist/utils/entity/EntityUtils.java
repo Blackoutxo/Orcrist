@@ -38,7 +38,7 @@ public class EntityUtils {
     }
 
     // City block
-    public static boolean isCitied(Player target, boolean doubles) {
+    public static boolean isSurrounded(Player target, boolean doubles) {
         BlockPos blockPos = target.getOnPos();
         int air = 0;
 
