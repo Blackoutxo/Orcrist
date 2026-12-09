@@ -43,7 +43,7 @@ public abstract class WidgetScreen extends Screen {
     }
 
     public static void open(Screen screen) {
-        mc.setScreenAndShow(screen);
+        mc.gui.setScreen(screen);
     }
 
     @Override
