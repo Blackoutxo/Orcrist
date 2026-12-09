@@ -41,7 +41,6 @@ public class WColorQuad extends Widget {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        System.out.println("QUAD click button=" + button + " setting=" + setting);
         //if (setting == null) return false;
 
         if (button == InputConstants.MOUSE_BUTTON_LEFT) WidgetScreen.open(new ColorSettingScreen(mc.gui.screen(), setting));
