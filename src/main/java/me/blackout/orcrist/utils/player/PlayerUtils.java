@@ -6,12 +6,14 @@
 package me.blackout.orcrist.utils.player;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PotionItem;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -41,6 +43,12 @@ public class PlayerUtils {
     }
 
     // Health & survival
+    public static boolean shouldPause(boolean mine, boolean eat, boolean drink) {
+        if (eat && (mc.player.isUsingItem() && ( mc.player.getMainHandItem().getItem().components().has(DataComponents.FOOD) || mc.player.getOffhandItem().getItem().components().has(DataComponents.FOOD)))) return true;
+        if (mine && mc.gameMode.isDestroying()) return true;
+        return drink && (mc.player.isUsingItem() && ( mc.player.getMainHandItem().getItem() instanceof PotionItem || mc.player.getOffhandItem().getItem() instanceof PotionItem ));
+    }
+
     public static boolean inLava() {
         return mc.player.isInLava();
     }
