@@ -7,15 +7,19 @@ package me.blackout.orcrist.gui.screen;
 
 import me.blackout.orcrist.gui.GuiRenderer;
 import me.blackout.orcrist.gui.WidgetScreen;
+import me.blackout.orcrist.gui.utils.GuiValues;
 import me.blackout.orcrist.gui.widget.WColorQuad;
 import me.blackout.orcrist.gui.widget.WSlider;
 import me.blackout.orcrist.gui.widget.WTable;
+import me.blackout.orcrist.renderer.Renderer2D;
 import me.blackout.orcrist.settings.ColorSetting;
 import me.blackout.orcrist.systems.Config;
 import me.blackout.orcrist.utils.Utils;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.NotNull;
 
 import java.awt.*;
 
@@ -49,8 +53,8 @@ public class ColorSettingScreen extends WidgetScreen {
             int channel = i;
 
             table.add(Channels[i], new WSlider(0, 255, 0,
-                    () -> get(channel),
-                    v -> set(channel, (int) Math.round(v)),
+                    () -> setting.channel(channel),
+                    v -> setting.setChannel(channel, (int) Math.round(v)),
                     () -> setting.set(original)));
         }
     }
@@ -61,30 +65,16 @@ public class ColorSettingScreen extends WidgetScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        //Renderer2D.outlinedQuad(graphics, left(), top(), PW, PH, GuiValues.C_BG, GuiValues.CARD);
+        Renderer2D.quadRoundedH(graphics, left(), top(), PW - 30, PH, 0.5, GuiValues.C_BG);
+        renderer.text(graphics, setting.name, left() + 8, top() + 7, 9, GuiValues.TEXT);
 
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
 
     private int top() { return (height - PH) / 2; }
     private int left() { return (width - PW) / 2; }
-
-    private int get(int channel) {
-        Color c = setting.get();
-        return switch (channel) {
-            case 0 -> c.getRed();
-            case 1 -> c.getGreen();
-            case 2 -> c.getBlue();
-            default -> c.getAlpha();
-        };
-    }
-
-    private void set(int channel, int value) {
-        Color c = setting.get();
-        int[] rgba = {c.getRed(), c.getGreen(), c.getBlue(), c.getAlpha()};
-        rgba[channel] = Math.max(0, Math.min(255, value));
-
-        setting.set(new Color(rgba[0], rgba[1], rgba[2], rgba[3]));
-    }
 
     @Override
     protected void onClosed() {

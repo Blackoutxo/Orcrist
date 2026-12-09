@@ -14,14 +14,35 @@ public class ColorSetting extends Setting<Color> {
         super(builder.name, builder.description, builder.defaultValue);
     }
 
+    public int channel(int index) {
+        return switch (index) {
+            case 0 -> value.getRed();
+            case 1 -> value.getGreen();
+            case 2 -> value.getBlue();
+            default -> value.getAlpha();
+        };
+    }
+
+    public void setChannel(int channel, int amount) {
+        int[] rgba = {value.getRed(), value.getGreen(), value.getBlue(), value.getAlpha()};
+        rgba[channel] = Math.max(0, Math.min(255, amount));
+
+        value = new Color(rgba[0], rgba[1], rgba[2], rgba[3]);
+    }
+
+    @Override
+    public void set(Color color) {
+        if (color != null) value = color;
+    }
+
     @Override
     public void save(CompoundTag tag) {
-
+        tag.putInt(name, value.getRGB());
     }
 
     @Override
     public void load(CompoundTag tag) {
-
+        value = new Color(tag.getIntOr(name, value.getRGB()), true);
     }
 
     public static class Builder {
