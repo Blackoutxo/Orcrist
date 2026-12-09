@@ -9,13 +9,13 @@ import me.blackout.orcrist.gui.GuiRenderer;
 import me.blackout.orcrist.gui.WidgetScreen;
 import me.blackout.orcrist.gui.utils.GuiValues;
 import me.blackout.orcrist.gui.widget.WColorQuad;
+import me.blackout.orcrist.gui.widget.WRainbowQuad;
 import me.blackout.orcrist.gui.widget.WSlider;
 import me.blackout.orcrist.gui.widget.WTable;
 import me.blackout.orcrist.renderer.Renderer2D;
 import me.blackout.orcrist.settings.ColorSetting;
 import me.blackout.orcrist.systems.Config;
 import me.blackout.orcrist.utils.Utils;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -47,6 +47,7 @@ public class ColorSettingScreen extends WidgetScreen {
         Utils.setHook(on -> mc.onTextInputFocusChange(this, on));
 
         table = add(new WTable(renderer, 0.15));
+        table.add("", new WRainbowQuad(setting));
         table.add("", new WColorQuad(setting::get));
 
         for (int i = 0; i < Channels.length; i++) {
