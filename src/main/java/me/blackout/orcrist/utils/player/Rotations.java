@@ -5,6 +5,7 @@
 
 package me.blackout.orcrist.utils.player;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -74,6 +75,10 @@ public class Rotations {
     }
 
     // Packet rotation (Silent rotation)
+    public static void rotate(BlockPos pos) {
+        rotate(new Vec3(pos.getX(), pos.getY(), pos.getZ()));
+    }
+
     public static void rotate(Rotation r) {
         rotate(r, 1);
     }
