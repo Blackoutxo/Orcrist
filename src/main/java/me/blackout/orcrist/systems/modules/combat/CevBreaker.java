@@ -1,0 +1,334 @@
+/*
+ * This file is a part of Orcrist distribution (https://github.com/Blackoutxo/Orcrist)
+ * Copyright (c) Blackoutxo
+ */
+
+package me.blackout.orcrist.systems.modules.combat;
+
+import me.blackout.orcrist.eventBus.EventHandler;
+import me.blackout.orcrist.events.TickEvent;
+import me.blackout.orcrist.renderer.ShapeMode;
+import me.blackout.orcrist.settings.*;
+import me.blackout.orcrist.systems.modules.Category;
+import me.blackout.orcrist.systems.modules.Module;
+import me.blackout.orcrist.utils.entity.EntityUtils;
+import me.blackout.orcrist.utils.entity.TargetPriority;
+import me.blackout.orcrist.utils.entity.TargetUtils;
+import me.blackout.orcrist.utils.player.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class CevBreaker extends Module {
+
+    public final Setting<Mode> mode = add(new EnumSetting.Builder<Mode>()
+            .name("Mode")
+            .description("Mode of breaking block.")
+            .defaultValue(Mode.Packet)
+            .build()
+    );
+
+    public final Setting<Integer> delay = add(new IntSetting.Builder()
+            .name("Delay")
+            .description("Delay to place blocks and to break crystals.")
+            .defaultValue(1)
+            .minValue(0)
+            .build()
+    );
+
+    public final Setting<Double> range = add(new DoubleSetting.Builder()
+            .name("Range")
+            .description("Checks if target and breaking block is within reach.")
+            .defaultValue(5)
+            .minValue(0)
+            .maxValue(6)
+            .build()
+    );
+
+    public final Setting<TargetPriority> priority = add(new EnumSetting.Builder<TargetPriority>()
+            .name("Priority")
+            .description("Gives the top most priority to the fitting target.")
+            .defaultValue(TargetPriority.LowestDistance)
+            .build()
+    );
+
+    public final Setting<Boolean> breakBlockade = add(new BoolSetting.Builder()
+            .name("Break Blockades")
+            .description("Breaks interfering objects in your way.")
+            .defaultValue(true)
+            .build()
+    );
+
+    public final Setting<Boolean> throughWalls = add(new BoolSetting.Builder()
+            .name("Through Wall")
+            .description("Interact with blocks through walls.")
+            .defaultValue(true)
+            .build()
+    );
+
+    public final Setting<Boolean> rotate = add(new BoolSetting.Builder()
+            .name("Rotate")
+            .description("Rotates to block of interaction.")
+            .defaultValue(true)
+            .build()
+    );
+
+    public final Setting<Boolean> trap = add(new BoolSetting.Builder()
+            .name("Trap")
+            .description("Traps target in place to prevent escape.")
+            .defaultValue(true)
+            .build()
+    );
+
+    public final Setting<Boolean> eatPause = add(new BoolSetting.Builder()
+            .name("Pause On Eat")
+            .description("Pauses on consuming consumable items.")
+            .defaultValue(true)
+            .build()
+    );
+
+    public final Setting<Boolean> render = add(new BoolSetting.Builder()
+            .name("Render")
+            .description("Renders the block of interaction.")
+            .defaultValue(true)
+            .build()
+    );
+
+    public final Setting<Boolean> swing = add(new BoolSetting.Builder()
+            .name("Swing")
+            .description("Renders swing animation.")
+            .defaultValue(true)
+            .build()
+    );
+
+    public final Setting<ShapeMode> shapeMode = add(new EnumSetting.Builder<ShapeMode>()
+            .name("Shape Mode")
+            .description("Which shape to render.")
+            .defaultValue(ShapeMode.Both)
+            .build()
+    );
+
+    public final Setting<Color> sideColor = add(new ColorSetting.Builder()
+            .name("Side Color")
+            .description("Color of the block sides.")
+            .defaultValue(new Color(79, 92, 171, 100))
+            .build()
+    );
+
+    public final Setting<Color> lineColor = add(new ColorSetting.Builder()
+            .name("Line Color")
+            .description("Color of the block line.")
+            .defaultValue(new Color(79, 92, 171))
+            .build()
+    );
+
+    private final List<BlockPos> placePositions = new ArrayList<>();
+
+    private BlockPos obsidianPos;
+
+    private Player target;
+
+    private int timer;
+
+    public CevBreaker() {
+        super(Category.Combat, "Cev Breaker", "Puts obsidian and break crystal above target's head to deal maximum damage.");
+    }
+
+    @Override
+    public void onActivate() {
+        obsidianPos = null;
+
+        timer = delay.get() + 1;
+
+        placePositions.clear();
+
+        checkItems(); // Check items in activation rather on tick
+    }
+
+    @Override
+    public void onDeactivate() {
+        obsidianPos = null;
+
+        timer = 0;
+
+        placePositions.clear();
+
+        target = null;
+    }
+
+    @EventHandler
+    private void onTick(TickEvent.Pre event) {
+        if (mc.player == null) return;
+
+        // Fetch Items
+        FindItemResult pickaxe = InvUtils.find(stack -> stack.getItem() == Items.DIAMOND_PICKAXE || stack.getItem() == Items.NETHERITE_PICKAXE);
+        FindItemResult obsidian = InvUtils.find(Items.OBSIDIAN);
+        FindItemResult endCrystal = InvUtils.find(Items.END_CRYSTAL);
+
+        // Fetch target
+        target = (Player) TargetUtils.getTarget(range.get(), true, priority.get());
+
+        if (target == null) {
+            error("Target not found, disabling.");
+            toggle();
+            return;
+        }
+
+        // Pause on eat
+        if (PlayerUtils.shouldPause(false, eatPause.get(), false)) return;
+
+        // Check target is in hole
+        if (EntityUtils.isCitied(target, true)) return;
+
+        BlockPos pos = target.getOnPos().above(2);
+
+        if (breakBlockade.get()) {
+            if (BlockUtils.isSolid(target.getOnPos())) {
+                mine(target.getOnPos(), pickaxe);
+                obsidianPos = target.getOnPos();
+                return;
+            }
+
+            if (BlockUtils.isSolid(target.getOnPos().above())) {
+                mine(target.getOnPos().above(), pickaxe);
+                obsidianPos = target.getOnPos().above();
+                return;
+            }
+
+            if (BlockUtils.isSolid(pos.above())) {
+                mine(pos.above(), pickaxe);
+                obsidianPos = pos.above();
+                return;
+            }
+        }
+
+        // Obsidian is broken, attack end crystal
+        if (BlockUtils.isAir(pos) && getCrystal(pos) == null) {
+            if (delay.get() == 0 || timer > delay.get()) {
+                for (Entity entity : mc.level.entitiesForRendering()) {
+                    if (entity instanceof EndCrystal &&  PlayerUtils.distanceTo(entity.asLivingEntity()) < 1.5) {
+                        attack((EndCrystal) entity);
+                        return;
+                    }
+                }
+
+                BlockUtils.place(pos, obsidian, range.get(), throughWalls.get(), rotate.get(), swing.get());
+                obsidianPos = pos;
+                timer = delay.get() + 1;
+            } else timer++;
+        }
+
+        // Obsidian is present, End crystal to be placed
+        if (BlockUtils.getState(pos).getBlock() == Blocks.OBSIDIAN && getCrystal(pos) == null) {
+            if (delay.get() == 0 || timer > delay.get()) {
+                for (Entity entity : mc.level.entitiesForRendering()) {
+                    if (entity instanceof EndCrystal &&  PlayerUtils.distanceTo(entity.asLivingEntity()) < 2.5) {
+                        attack((EndCrystal) entity);
+                        timer = 0;
+                        return;
+                    }
+                }
+
+                interact(pos, endCrystal, Direction.UP);
+                obsidianPos = pos;
+                timer = 0;
+            }
+        }
+
+        // Obsidian and End Crystal placed commencing to mine
+        if (BlockUtils.getBreakHit())
+    }
+
+    // End Crystal entity
+    private EndCrystal getCrystal(BlockPos pos) {
+        for (Entity entity : mc.level.entitiesForRendering()) if (entity instanceof EndCrystal && pos.above().equals(entity.getOnPos())) return (EndCrystal) entity;
+        return null;
+    }
+
+    private void attack(EndCrystal entity) {
+        mc.gameMode.attack(mc.player, entity);
+
+        if (rotate.get()) Rotations.rotate(entity);
+        if (swing.get()) PlayerUtils.swing(InteractionHand.MAIN_HAND);
+    }
+
+    // Placing
+    private void interact(BlockPos pos, FindItemResult item, Direction direction) {
+        if (item == null) return;
+        if (item.getHand() == null) InvUtils.swap(item.slot(), false);
+
+        mc.gameMode.useItemOn(mc.player,
+                item.getHand() == null ? InteractionHand.MAIN_HAND : item.getHand(),
+                new BlockHitResult(new Vec3(pos.getX(), pos.getY(), pos.getZ()), direction, pos, true, false)
+        );
+    }
+
+    // Mining
+    private void mine(BlockPos pos, FindItemResult pickaxe) {
+        if (mc.player.getInventory().getSelectedSlot() != pickaxe.slot()) InvUtils.swap(pickaxe.slot(), false);
+
+        switch (mode.get()) {
+            case Vanilla -> BlockUtils.breakBlock(pos, throughWalls.get(), swing.get(), rotate.get());
+
+            case Packet -> {
+                if (rotate.get()) Rotations.rotate(pos);
+                sendAction(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos);
+
+                if (swing.get()) PlayerUtils.swing(InteractionHand.MAIN_HAND);
+                sendAction(ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, pos);
+            }
+
+            case Instant -> {
+                if (rotate.get()) Rotations.rotate(pos);
+                sendAction(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos);
+                if (swing.get()) PlayerUtils.swing(InteractionHand.MAIN_HAND);
+            }
+        }
+    }
+
+    private void sendAction(ServerboundPlayerActionPacket.Action action, BlockPos pos) {
+        mc.player.connection.send(new ServerboundPlayerActionPacket(action, pos, Direction.UP));
+    }
+
+    private void checkItems() {
+        FindItemResult pickaxe = InvUtils.find(stack -> stack.getItem() == Items.DIAMOND_PICKAXE || stack.getItem() == Items.NETHERITE_PICKAXE);
+        FindItemResult obsidian = InvUtils.find(Items.OBSIDIAN);
+        FindItemResult endCrystal = InvUtils.find(Items.END_CRYSTAL);
+
+        if (!pickaxe.found() || !pickaxe.isHotbar()) {
+            error("Couldn't find pickaxe in hotbar, disabling.");
+            toggle();
+            return;
+        }
+
+        if (!obsidian.found() || !obsidian.isHotbar()) {
+            error("Couldn't find obsidian in hotbar, disabling.");
+            toggle();
+            return;
+        }
+
+        if (!endCrystal.found() || !endCrystal.isHotbar()) {
+            error("Couldn't find end crystal in hotbar, disabling.");
+            toggle();
+            return;
+        }
+    }
+
+    public enum Mode {
+        Vanilla,
+        Instant,
+        Packet
+    }
+}
