@@ -90,9 +90,9 @@ public class Renderer2D {
     }
 
     // Rounded corners quads
-    public static void quadRoundedH(GuiGraphicsExtractor graphics, int x, int y, int width, int height, Color color) {
-        circle(graphics, x, y + height / 2.0, height, color);
-        circle(graphics, x + width, y + height / 2.0, height, color);
+    public static void quadRoundedH(GuiGraphicsExtractor graphics, int x, int y, int width, int height, double round, Color color) {
+        circle(graphics, x, y + height / round, height, color);
+        circle(graphics, x + width, y + height / round, height, color);
         quadWH(graphics, x, y, width, height, color);
     }
 
@@ -120,6 +120,8 @@ public class Renderer2D {
         quad(graphics, x, y, x + width, y + height, bgColor);
         graphics.outline(x, y, width, height, outlineColor.getRGB());
     }
+
+
 
     public static void fill(GuiGraphicsExtractor graphics, int x1, int y1, int x2, int y2, Color color) {
         int ax = round(Math.min(x1, x2)), ay = round(Math.min(y1, y2));
