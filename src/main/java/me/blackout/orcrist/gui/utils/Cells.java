@@ -32,7 +32,7 @@ public class Cells {
         if (s instanceof DoubleSetting d) return new WSlider(d.minValue, d.maxValue, 2, d::get, d::set, d::reset);
         if (s instanceof IntSetting i) return new WSlider(i.minValue, i.maxValue, 0, i::get, v -> i.set((int) Math.round(v)), i::reset);
         if (s instanceof EnumSetting<?> e) return new WEnum(e);
-        if (s instanceof ColorSetting c) return new WColorQuad(c::get);
+        if (s instanceof ColorSetting c) return new WColorQuad(c);
 
         return null;
     }
