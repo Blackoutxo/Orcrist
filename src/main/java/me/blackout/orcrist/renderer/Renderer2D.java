@@ -96,6 +96,36 @@ public class Renderer2D {
         quadWH(graphics, x, y, width, height, color);
     }
 
+    public static void quadRounded(GuiGraphicsExtractor graphics, int x, int y, int width, int height, double radius, Color color) {
+        int r = (int) (Math.round(Math.min(radius, Math.min(width, height)/ 2.0)));
+
+        if (r <= 0) {
+            quadWH(graphics, x, y, width, height, color);
+            return;
+        }
+
+        quadWH(graphics, x + r, y, width - r * 2, height, color);
+        quadWH(graphics, x, y + r, r, height - r * 2, color);
+        quadWH(graphics, x + width - r, y + r, r, height - r * 2, color);
+
+        corner(graphics, x, y, r, 0, 0, color);                                //Left
+        corner(graphics, x + width - r, y, r, 1, 0, color);                 // Right
+        corner(graphics, x, y + height - r, r, 0, 1, color);                // Bottom left
+        corner(graphics, x + width - r, y + height - r, r, 1, 1, color); // Bottom right
+    }
+
+    private static void corner(GuiGraphicsExtractor graphics, int x, int y, int radius, int qx, int qy, Color color) {
+        final int tex = 64, half_tex = tex / 2;
+
+        graphics.pose().pushMatrix();
+        graphics.pose().translate((float) x, (float) y);
+        graphics.pose().scale(radius / (float) half_tex, radius / (float) half_tex);
+
+        graphics.blit(RenderPipelines.GUI_TEXTURED, CIRCLE, 0, 0, qx * half_tex, qy * half_tex, half_tex, half_tex, tex, tex, color.getRGB());
+
+        graphics.pose().popMatrix();
+    }
+
     // Lines
     public static void drawHorizontalLine(GuiGraphicsExtractor graphics, int x, int fromY, int toY, Color color) {
         graphics.horizontalLine(x, fromY, toY, color.getRGB());

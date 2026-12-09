@@ -67,7 +67,8 @@ public class ColorSettingScreen extends WidgetScreen {
     @Override
     public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         //Renderer2D.outlinedQuad(graphics, left(), top(), PW, PH, GuiValues.C_BG, GuiValues.CARD);
-        Renderer2D.quadRoundedH(graphics, left(), top(), PW - 30, PH, 0.5, GuiValues.C_BG);
+        Renderer2D.quadRounded(graphics, left() + 1, top() + 1, PW + 1, PH + 1, 4, new Color(13, 14, 16, 189));
+        Renderer2D.quadRounded(graphics, left(), top(), PW, PH, 4, GuiValues.CARD);
         renderer.text(graphics, setting.name, left() + 8, top() + 7, 9, GuiValues.TEXT);
 
         super.extractRenderState(graphics, mouseX, mouseY, delta);
