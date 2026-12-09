@@ -139,6 +139,12 @@ public class AutoCity extends Module {
             .build()
     );
 
+    public final Setting<Color> sideColor = add(new ColorSetting.Builder()
+            .name("Side Color")
+            .defaultValue(new Color(79, 92, 171, 216))
+            .build()
+    );
+
     private Item[] item = new Item[]{Items.NETHERITE_PICKAXE, Items.DIAMOND_PICKAXE};
 
     private Player target;
