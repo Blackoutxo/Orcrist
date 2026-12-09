@@ -18,6 +18,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.awt.*;
 import java.util.List;
 import java.util.Optional;
 
@@ -133,8 +134,8 @@ public class Renderer3D {
         box(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1, sideColor, lineColor, mode, exclude);
     }
 
-    public static void box(BlockPos pos, int sideColor, int lineColor, ShapeMode mode) {
-        box(pos, sideColor, lineColor, mode, Dir.NONE);
+    public static void box(BlockPos pos, Color sideColor, Color lineColor, ShapeMode mode) {
+        box(pos, sideColor.getRGB(), lineColor.getRGB(), mode, Dir.NONE);
     }
 
     // Extraction
