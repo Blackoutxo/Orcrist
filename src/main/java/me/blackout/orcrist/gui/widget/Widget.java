@@ -25,7 +25,7 @@ public abstract class Widget {
     }
 
     public boolean contains(double mouseX, double mouseY) {
-        return Utils.hovered(x, y, this.x, this.y, w, h);
+        return Utils.hovered(mouseX, mouseY, this.x, this.y, w, h);
     }
 
     public abstract void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY);
