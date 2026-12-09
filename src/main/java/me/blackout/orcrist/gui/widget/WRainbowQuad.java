@@ -5,6 +5,7 @@
 
 package me.blackout.orcrist.gui.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import me.blackout.orcrist.renderer.Renderer2D;
 import me.blackout.orcrist.settings.ColorSetting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -34,13 +35,10 @@ public class WRainbowQuad extends Widget {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, int x, int y) {
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        if (dragging) setFromMouse(mouseX); else sync();
 
-        int bx = x + 4;
-        int by = y + 4;
-        int bw = w - 8;
-        int bh = h - 8;
-
+        int bx = x + 4, by = y + 4, bw = w - 8, bh = h - 8;
         int segments = STOPS.length - 1;
 
         for (int i = 0; i < segments; i++) {
@@ -52,6 +50,28 @@ public class WRainbowQuad extends Widget {
     }
 
     private void setFromMouse(double mouseX) {
+        int bx = x + 4, bw = w - 8;
+        hue = (float) (Math.max(0, Math.min(1, (mouseX - bx) / (bw - 1.0))));
 
+        Color c = setting.get();
+        float hsb[] = Color.RGBtoHSB(c.getRed(), c.getGreen(), c.getBlue(), null);
+        float s = hsb[1] < 0.01f ? 1f : hsb[1];
+        float v = hsb[2] < 0.01f ? 1f : hsb[2];
+
+        Color rgb = new Color(Color.HSBtoRGB(hue, s, v));
+        setting.set(new Color(rgb.getRed(), rgb.getGreen(), rgb.getBlue(), rgb.getAlpha()));
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT) return false;
+        dragging = true;
+        setFromMouse(mouseX);
+        return true;
+    }
+
+    @Override
+    public void mouseReleased() {
+        dragging = false;
     }
 }
