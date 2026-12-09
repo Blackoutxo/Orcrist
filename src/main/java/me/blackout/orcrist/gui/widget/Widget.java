@@ -24,16 +24,16 @@ public abstract class Widget {
         this.h = h;
     }
 
-    public boolean contains(double x, double y) {
+    public boolean contains(double mouseX, double mouseY) {
         return Utils.hovered(x, y, this.x, this.y, w, h);
     }
 
-    public abstract void render(GuiGraphicsExtractor graphics, int x, int y);
+    public abstract void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY);
 
-    public boolean mouseClicked(double x, double y, int button) { return false; }
-    public void mouseDragged(double x, double y) {}
+    public boolean mouseClicked(double mouseX, double mouseY, int button) { return false; }
+    public void mouseDragged(double mouseX, double mouseY) {}
     public void mouseReleased() {}
-    public boolean mouseScrolled(double x, double y, double amount) { return false; }
+    public boolean mouseScrolled(double mouseX, double mouseY, double amount) { return false; }
 
     public boolean keyPressed(KeyEvent event) { return false; }
     public boolean charTyped(CharacterEvent event) { return false; }
