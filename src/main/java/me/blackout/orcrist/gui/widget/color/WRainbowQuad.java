@@ -3,9 +3,10 @@
  * Copyright (c) Blackoutxo
  */
 
-package me.blackout.orcrist.gui.widget;
+package me.blackout.orcrist.gui.widget.color;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import me.blackout.orcrist.gui.widget.Widget;
 import me.blackout.orcrist.renderer.Renderer2D;
 import me.blackout.orcrist.settings.ColorSetting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -38,8 +39,10 @@ public class WRainbowQuad extends Widget {
     public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (dragging) setFromMouse(mouseX); else sync();
 
-        int bx = x + 4, by = y + 4, bw = w - 8, bh = h - 8;
+        int bx = x - 7, by = y + 4, bw = w - 8, bh = h - 8;
         int segments = STOPS.length - 1;
+
+        //Renderer2D.horizontalGradient(graphics, x - 10, y + 4, x + w - 10, y + 100, Color.WHITE, setting.get());
 
         for (int i = 0; i < segments; i++) {
             double x1 = bx + (double) bw * i / segments;
@@ -47,10 +50,13 @@ public class WRainbowQuad extends Widget {
 
             Renderer2D.horizontalGradient(graphics, x1, by, x2, by + bh, STOPS[i], STOPS[i + 1]);
         }
+
+        int mx = bx + (Math.round(hue * (bw - 1)));
+        Renderer2D.outlinedQuad(graphics, mx, by - 2, 1, bh + 4, Color.WHITE.darker(), Color.BLACK);
     }
 
     private void setFromMouse(double mouseX) {
-        int bx = x + 4, bw = w - 8;
+        int bx = x - 7, bw = w - 8;
         hue = (float) (Math.max(0, Math.min(1, (mouseX - bx) / (bw - 1.0))));
 
         Color c = setting.get();
