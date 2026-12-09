@@ -12,6 +12,7 @@ public class WEnum<E extends Enum<E>> extends WLabel {
     private final EnumSetting<E> setting;
 
     public WEnum(EnumSetting<E> setting) {
+        super(setting.name);
         this.setting = setting;
     }
 

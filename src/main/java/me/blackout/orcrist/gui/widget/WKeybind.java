@@ -17,6 +17,7 @@ public class WKeybind extends WLabel {
     private boolean listening;
 
     public WKeybind(KeybindSetting setting) {
+        super(setting.name);
         this.keyBind = setting;
     }
 
