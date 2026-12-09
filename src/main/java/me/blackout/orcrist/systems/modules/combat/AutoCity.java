@@ -131,7 +131,7 @@ public class AutoCity extends Module {
     public final Setting<Color> sideColor = add(new ColorSetting.Builder()
             .name("Side Color")
             .description("Color of the block sides.")
-            .defaultValue(new Color(79, 92, 171, 100))
+            .defaultValue(new Color(79, 92, 171, 60))
             .build()
     );
 
