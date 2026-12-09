@@ -39,18 +39,20 @@ public class EntityUtils {
 
     // City block
     public static boolean isSurrounded(Player target, boolean doubles) {
-        BlockPos blockPos = target.getOnPos();
+        BlockPos blockPos = target.blockPosition();
         int air = 0;
 
-        for (Direction direction : HORIZONTAL) {
+        for (Direction direction : Direction.values()) {
+            if (direction == Direction.UP) continue;
+
             BlockState state = mc.level.getBlockState(blockPos.relative(direction));
 
             if (state.getBlock().getExplosionResistance() < 600) {
-                if (!doubles) return false;
+                if (!doubles || direction == Direction.DOWN) return false;
                 air++;
 
-                for (Direction dir : HORIZONTAL) {
-                    if (dir == direction.getOpposite()) continue;
+                for (Direction dir : Direction.values()) {
+                    if (dir == direction.getOpposite()|| dir == Direction.UP) continue;
 
                     BlockState state1 = mc.level.getBlockState(blockPos.relative(direction).relative(dir));
 
