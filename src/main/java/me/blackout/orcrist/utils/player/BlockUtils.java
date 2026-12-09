@@ -79,13 +79,13 @@ public class BlockUtils {
     }
 
     // Place
-    public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate) {
-        return place(pos, item, range, throughWalls, rotate, true);
+    public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate, boolean swapBack) {
+        return place(pos, item, range, throughWalls, rotate, swapBack, true);
     }
 
-    public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate, boolean swapBack) {
-        if (item.isHotbar()) return place(pos, InteractionHand.MAIN_HAND, item.slot(), range, throughWalls, rotate, swapBack, true);
-        else if (item.isOffhand()) return place(pos, InteractionHand.OFF_HAND, mc.player.getInventory().getSelectedSlot(), range, throughWalls, rotate, swapBack, true);
+    public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate, boolean swapBack, boolean swing) {
+        if (item.isHotbar()) return place(pos, InteractionHand.MAIN_HAND, item.slot(), range, throughWalls, rotate, swapBack, swing);
+        else if (item.isOffhand()) return place(pos, InteractionHand.OFF_HAND, mc.player.getInventory().getSelectedSlot(), range, throughWalls, rotate, swapBack, swing);
         return false;
     }
 
@@ -96,7 +96,7 @@ public class BlockUtils {
         if (result.isEmpty()) return false;
 
         ItemStack item = hand == InteractionHand.MAIN_HAND ? mc.player.getInventory().getItem(slot) : mc.player.getInventory().getItem(40);
-        if ((item.getItem() instanceof BlockItem)) return false;
+        if (!(item.getItem() instanceof BlockItem)) return false;
 
         if (rotate) {
             InvUtils.swap(slot, swapBack);
