@@ -47,6 +47,7 @@ public class CevBreaker extends Module {
             .description("Delay to place blocks and to break crystals.")
             .defaultValue(1)
             .minValue(0)
+            .maxValue(10)
             .build()
     );
 
@@ -178,8 +179,11 @@ public class CevBreaker extends Module {
 
         // Fetch Items
         FindItemResult pickaxe = InvUtils.find(stack -> stack.getItem() == Items.DIAMOND_PICKAXE || stack.getItem() == Items.NETHERITE_PICKAXE);
-        FindItemResult obsidian = InvUtils.find(Items.OBSIDIAN);
-        FindItemResult endCrystal = InvUtils.find(Items.END_CRYSTAL);
+        FindItemResult obsidian = InvUtils.findInHotbar(Items.OBSIDIAN);
+        FindItemResult endCrystal = InvUtils.findInHotbar(Items.END_CRYSTAL);
+
+        // Check items on tick as well
+        checkItems();
 
         // Fetch target
         target = (Player) TargetUtils.getTarget(range.get(), true, priority.get());
@@ -196,18 +200,18 @@ public class CevBreaker extends Module {
         // Check target is in hole
         if (!EntityUtils.isSurrounded(target, true)) return;
 
-        BlockPos pos = target.getOnPos().above(3);
+        BlockPos pos = target.blockPosition().above(2);
 
         if (breakBlockade.get()) {
-            if (BlockUtils.isSolid(target.getOnPos().above())) {
-                mine(target.getOnPos(), pickaxe);
-                obsidianPos = target.getOnPos().above();
+            if (BlockUtils.isSolid(target.blockPosition())) {
+                mine(target.blockPosition(), pickaxe);
+                obsidianPos = target.blockPosition();
                 return;
             }
 
-            if (BlockUtils.isSolid(target.getOnPos().above(2))) {
-                mine(target.getOnPos().above(), pickaxe);
-                obsidianPos = target.getOnPos().above(2);
+            if (BlockUtils.isSolid(target.blockPosition().above())) {
+                mine(target.blockPosition().above(), pickaxe);
+                obsidianPos = target.blockPosition().above();
                 return;
             }
 
@@ -269,26 +273,28 @@ public class CevBreaker extends Module {
 
     // End Crystal entity
     private EndCrystal getCrystal(BlockPos pos) {
-        for (Entity entity : mc.level.entitiesForRendering()) if (entity instanceof EndCrystal && pos.above().equals(entity.getOnPos())) return (EndCrystal) entity;
+        for (Entity entity : mc.level.entitiesForRendering()) if (entity instanceof EndCrystal && pos.above().equals(entity.blockPosition())) return (EndCrystal) entity;
         return null;
     }
 
     private void attack(EndCrystal entity) {
-        mc.gameMode.attack(mc.player, entity);
-
         if (rotate.get()) Rotations.rotate(entity);
+        mc.gameMode.attack(mc.player, entity);
         if (swing.get()) PlayerUtils.swing(InteractionHand.MAIN_HAND);
     }
 
     // Placing
     private void interact(BlockPos pos, FindItemResult item, Direction direction) {
-        if (item == null) return;
-        if (item.getHand() == null) InvUtils.swap(item.slot(), false);
+        if (!item.found() || !(item.isHotbar() || item.isOffhand())) return;
 
-        mc.gameMode.useItemOn(mc.player,
-                item.getHand() == null ? InteractionHand.MAIN_HAND : item.getHand(),
-                new BlockHitResult(new Vec3(pos.getX(), pos.getY(), pos.getZ()), direction, pos, true, false)
-        );
+        InteractionHand hand = item.isOffhand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+        if (hand == InteractionHand.MAIN_HAND) InvUtils.swap(item.slot(), false);
+
+        Vec3 hit = BlockUtils.faceCenter(pos, direction);
+        if (rotate.get()) Rotations.rotate(hit);
+
+        mc.gameMode.useItemOn(mc.player, hand, new BlockHitResult(hit, direction, pos, true));
+        if (swing.get()) PlayerUtils.swing(hand);
     }
 
     // Mining
@@ -305,12 +311,6 @@ public class CevBreaker extends Module {
                 if (swing.get()) PlayerUtils.swing(InteractionHand.MAIN_HAND);
                 sendAction(ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, pos);
             }
-
-            case Instant -> {
-                if (rotate.get()) Rotations.rotate(pos);
-                sendAction(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos);
-                if (swing.get()) PlayerUtils.swing(InteractionHand.MAIN_HAND);
-            }
         }
     }
 
@@ -320,8 +320,8 @@ public class CevBreaker extends Module {
 
     private void checkItems() {
         FindItemResult pickaxe = InvUtils.find(stack -> stack.getItem() == Items.DIAMOND_PICKAXE || stack.getItem() == Items.NETHERITE_PICKAXE);
-        FindItemResult obsidian = InvUtils.find(Items.OBSIDIAN);
-        FindItemResult endCrystal = InvUtils.find(Items.END_CRYSTAL);
+        FindItemResult obsidian = InvUtils.findInHotbar(Items.OBSIDIAN);
+        FindItemResult endCrystal = InvUtils.findInHotbar(Items.END_CRYSTAL);
 
         if (!pickaxe.found() || !pickaxe.isHotbar()) {
             error("Couldn't find pickaxe in hotbar, disabling.");
@@ -329,13 +329,13 @@ public class CevBreaker extends Module {
             return;
         }
 
-        if (!obsidian.found() || !obsidian.isHotbar()) {
-            error("Couldn't find obsidian in hotbar, disabling.");
+        if (!obsidian.found() || !(obsidian.isHotbar() || obsidian.isOffhand())) {
+            error("Couldn't find obsidian, disabling.");
             toggle();
             return;
         }
 
-        if (!endCrystal.found() || !endCrystal.isHotbar()) {
+        if (!endCrystal.found() || !(endCrystal.isHotbar() || endCrystal.isOffhand())) {
             error("Couldn't find end crystal in hotbar, disabling.");
             toggle();
             return;
@@ -350,7 +350,6 @@ public class CevBreaker extends Module {
 
     public enum Mode {
         Vanilla,
-        Instant,
         Packet
     }
 }
