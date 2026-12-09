@@ -10,10 +10,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+
+import static me.blackout.orcrist.Orcrist.mc;
 
 public class EntityUtils {
     private static final Direction[] HORIZONTAL = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
@@ -35,6 +38,32 @@ public class EntityUtils {
     }
 
     // City block
+    public static boolean isCitied(Player target, boolean doubles) {
+        BlockPos blockPos = target.getOnPos();
+        int air = 0;
+
+        for (Direction direction : HORIZONTAL) {
+            BlockState state = mc.level.getBlockState(blockPos.relative(direction));
+
+            if (state.getBlock().getExplosionResistance() < 600) {
+                if (!doubles) return false;
+                air++;
+
+                for (Direction dir : HORIZONTAL) {
+                    if (dir == direction.getOpposite()) continue;
+
+                    BlockState state1 = mc.level.getBlockState(blockPos.relative(direction).relative(dir));
+
+                    if (state1.getBlock().getExplosionResistance() < 600) {
+                        return false;
+                    }
+                }
+            }
+        }
+
+        return air < 2;
+    }
+
     public static List<BlockPos> getCityBlocks(Player player) {
         List<BlockPos> cityPos = new ArrayList<>();
         BlockPos leg = player.blockPosition();
