@@ -71,6 +71,23 @@ public class Renderer2D {
     }
 
     // Checker board
+    public static void checker(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
+        checker(graphics, x, y, width, height, 4);
+    }
+
+    public static void checker(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int size) {
+        quadWH(graphics, x, y, width, height, CHECKER_LIGHT);
+
+        for (int row = 0; row * size < height; row++) {
+            int y1 = y + row * size;
+            int y2 = Math.min(y1 + size, y + height);
+
+            for (int col = (row & 1) == 0 ? 1 : 0; col * size < width; col += 2) {
+                 int x1 = x + col * size;
+                 quad(graphics, x1, y1, Math.min(x1 + size, x + width), y2, CHECKER_DARk);
+            }
+        }
+    }
 
     // Rounded corners quads
     public static void quadRoundedH(GuiGraphicsExtractor graphics, int x, int y, int width, int height, Color color) {
