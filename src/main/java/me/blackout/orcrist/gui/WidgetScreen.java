@@ -20,7 +20,6 @@ import java.util.List;
 import static me.blackout.orcrist.Orcrist.mc;
 
 public abstract class WidgetScreen extends Screen {
-
     protected final Screen parent;
 
     private final List<Widget> widgets = new ArrayList<>();
