@@ -12,9 +12,14 @@ import me.blackout.orcrist.renderer.Renderer2D;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.awt.*;
+import java.util.function.Supplier;
 
 public abstract class WLabel extends Widget {
     private GuiRenderer renderer = new GuiRenderer();
+    private final Supplier<String> text;
+
+    public WLabel(String text) { this.text = () -> text; }
+    public WLabel(Supplier<String> text) { this.text = text; }
 
     protected abstract String valueText();
     protected Color color() { return new Color(255, 255,255); }
