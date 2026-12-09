@@ -6,7 +6,9 @@
 package me.blackout.orcrist.systems.modules.combat;
 
 import me.blackout.orcrist.eventBus.EventHandler;
+import me.blackout.orcrist.events.Renderer3DEvent;
 import me.blackout.orcrist.events.TickEvent;
+import me.blackout.orcrist.renderer.Renderer3D;
 import me.blackout.orcrist.renderer.ShapeMode;
 import me.blackout.orcrist.settings.*;
 import me.blackout.orcrist.systems.modules.Category;
@@ -123,7 +125,7 @@ public class CevBreaker extends Module {
     public final Setting<Color> sideColor = add(new ColorSetting.Builder()
             .name("Side Color")
             .description("Color of the block sides.")
-            .defaultValue(new Color(79, 92, 171, 100))
+            .defaultValue(new Color(79, 92, 171, 60))
             .build()
     );
 
@@ -140,7 +142,7 @@ public class CevBreaker extends Module {
 
     private Player target;
 
-    private int timer;
+    private int timer, crystalTimer;
 
     public CevBreaker() {
         super(Category.Combat, "Cev Breaker", "Puts obsidian and break crystal above target's head to deal maximum damage.");
@@ -151,6 +153,7 @@ public class CevBreaker extends Module {
         obsidianPos = null;
 
         timer = delay.get() + 1;
+        crystalTimer = delay.get() + 1;
 
         placePositions.clear();
 
@@ -162,6 +165,7 @@ public class CevBreaker extends Module {
         obsidianPos = null;
 
         timer = 0;
+        crystalTimer = 0;
 
         placePositions.clear();
 
@@ -190,20 +194,20 @@ public class CevBreaker extends Module {
         if (PlayerUtils.shouldPause(false, eatPause.get(), false)) return;
 
         // Check target is in hole
-        if (EntityUtils.isCitied(target, true)) return;
+        if (!EntityUtils.isSurrounded(target, true)) return;
 
-        BlockPos pos = target.getOnPos().above(2);
+        BlockPos pos = target.getOnPos().above(3);
 
         if (breakBlockade.get()) {
-            if (BlockUtils.isSolid(target.getOnPos())) {
+            if (BlockUtils.isSolid(target.getOnPos().above())) {
                 mine(target.getOnPos(), pickaxe);
-                obsidianPos = target.getOnPos();
+                obsidianPos = target.getOnPos().above();
                 return;
             }
 
-            if (BlockUtils.isSolid(target.getOnPos().above())) {
+            if (BlockUtils.isSolid(target.getOnPos().above(2))) {
                 mine(target.getOnPos().above(), pickaxe);
-                obsidianPos = target.getOnPos().above();
+                obsidianPos = target.getOnPos().above(2);
                 return;
             }
 
@@ -224,7 +228,7 @@ public class CevBreaker extends Module {
                     }
                 }
 
-                BlockUtils.place(pos, obsidian, range.get(), throughWalls.get(), rotate.get(), swing.get());
+                BlockUtils.place(pos, obsidian, range.get(), throughWalls.get(), rotate.get(), false);
                 obsidianPos = pos;
                 timer = delay.get() + 1;
             } else timer++;
@@ -232,23 +236,35 @@ public class CevBreaker extends Module {
 
         // Obsidian is present, End crystal to be placed
         if (BlockUtils.getState(pos).getBlock() == Blocks.OBSIDIAN && getCrystal(pos) == null) {
-            if (delay.get() == 0 || timer > delay.get()) {
+            if (delay.get() == 0 || crystalTimer > delay.get()) {
                 for (Entity entity : mc.level.entitiesForRendering()) {
                     if (entity instanceof EndCrystal &&  PlayerUtils.distanceTo(entity.asLivingEntity()) < 2.5) {
                         attack((EndCrystal) entity);
-                        timer = 0;
+                        crystalTimer = 0;
                         return;
                     }
                 }
 
                 interact(pos, endCrystal, Direction.UP);
-                obsidianPos = pos;
-                timer = 0;
-            }
+                crystalTimer = 0;
+            } else crystalTimer++;
         }
 
         // Obsidian and End Crystal placed commencing to mine
-        if (BlockUtils.getBreakHit())
+        if (BlockUtils.getState(pos).getBlock() == Blocks.OBSIDIAN && getCrystal(pos) != null) {
+            mine(pos, pickaxe);
+
+            crystalTimer = delay.get() + 1;
+            obsidianPos = pos;
+        }
+
+        // Obsidian broken, Attack crystal
+        if (BlockUtils.isAir(pos) && getCrystal(pos) != null) {
+            if (delay.get() == 0 || crystalTimer > delay.get()) {
+                attack(getCrystal(pos));
+                crystalTimer = 0;
+            } else crystalTimer++;
+        }
     }
 
     // End Crystal entity
@@ -324,6 +340,12 @@ public class CevBreaker extends Module {
             toggle();
             return;
         }
+    }
+
+    @EventHandler
+    private void onRender3D(Renderer3DEvent event) {
+        if (obsidianPos == null || !render.get()) return;
+        Renderer3D.box(obsidianPos, sideColor.get(), lineColor.get(), shapeMode.get());
     }
 
     public enum Mode {
