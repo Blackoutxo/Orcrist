@@ -92,7 +92,7 @@ public class BlockUtils {
     public static boolean place(BlockPos pos, InteractionHand hand, int slot, double range, boolean throughWalls, boolean rotate, boolean swapBack, boolean swing) {
         if (slot < 0 || slot > 8) return false;
 
-        Optional<BlockHitResult> result = getHitPlace(pos, range, throughWalls);
+        Optional<BlockHitResult> result = getHitPlace(pos, range, throughWalls, true);
         if (result.isEmpty()) return false;
 
         ItemStack item = hand == InteractionHand.MAIN_HAND ? mc.player.getInventory().getItem(slot) : mc.player.getInventory().getItem(40);
@@ -115,7 +115,7 @@ public class BlockUtils {
         return true;
     }
 
-    public static Optional<BlockHitResult> getHitPlace(BlockPos pos, double range, boolean throughWalls) {
+    public static Optional<BlockHitResult> getHitPlace(BlockPos pos, double range, boolean throughWalls, boolean airPlace) {
         if (!isReplacable(pos)) return Optional.empty();
 
         Vec3 eye = mc.player.getEyePosition();
@@ -131,6 +131,12 @@ public class BlockUtils {
 
             candidates.add(new BlockHitResult(faceCenter(neighbour, face), face, neighbour, false));
         }
+
+        if (!candidates.isEmpty()) {
+            return candidates.stream().min(Comparator.comparingDouble(h -> h.getLocation().distanceToSqr(eye)));
+        }
+
+        if (airPlace && reach(pos) <= range) return Optional.of(new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
 
         return candidates.stream().min(Comparator.comparingDouble(h -> h.getLocation().distanceToSqr(eye)));
     }
