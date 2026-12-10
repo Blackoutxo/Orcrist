@@ -18,10 +18,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import static me.blackout.orcrist.Orcrist.mc;
 
@@ -84,15 +81,15 @@ public class BlockUtils {
     }
 
     public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate, boolean swapBack, boolean swing) {
-        if (item.isHotbar()) return place(pos, InteractionHand.MAIN_HAND, item.slot(), range, throughWalls, rotate, swapBack, swing);
-        else if (item.isOffhand()) return place(pos, InteractionHand.OFF_HAND, mc.player.getInventory().getSelectedSlot(), range, throughWalls, rotate, swapBack, swing);
+        if (item.isHotbar()) return place(pos, InteractionHand.MAIN_HAND, item.slot(), range, throughWalls, rotate, swapBack, swing, true);
+        else if (item.isOffhand()) return place(pos, InteractionHand.OFF_HAND, mc.player.getInventory().getSelectedSlot(), range, throughWalls, rotate, swapBack, swing, true);
         return false;
     }
 
-    public static boolean place(BlockPos pos, InteractionHand hand, int slot, double range, boolean throughWalls, boolean rotate, boolean swapBack, boolean swing) {
+    public static boolean place(BlockPos pos, InteractionHand hand, int slot, double range, boolean throughWalls, boolean rotate, boolean swapBack, boolean swing, boolean airPlace) {
         if (slot < 0 || slot > 8) return false;
 
-        Optional<BlockHitResult> result = getHitPlace(pos, range, throughWalls, true);
+        Optional<BlockHitResult> result = getHitPlace(pos, range, throughWalls, airPlace);
         if (result.isEmpty()) return false;
 
         ItemStack item = hand == InteractionHand.MAIN_HAND ? mc.player.getInventory().getItem(slot) : mc.player.getInventory().getItem(40);
@@ -113,6 +110,38 @@ public class BlockUtils {
         if (swing) PlayerUtils.swing(hand);
 
         return true;
+    }
+
+    public static Optional<BlockPos> scaffoldStep(BlockPos target, double range, boolean throughWalls, int maxDepth) {
+        if (!isReplacable(target)) return Optional.empty();
+
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        Map<BlockPos, Integer> depth = new HashMap<>();
+
+        queue.add(target);
+        depth.put(target, 0);
+
+        while (!queue.isEmpty() && depth.size() < 512) {
+            BlockPos current = queue.poll();
+            int d = depth.get(current);
+
+            boolean hitPresent = getHitPlace(current, range, throughWalls, false).isPresent();
+
+            if (reach(current) <= range && hitPresent) return Optional.of(current);
+            if (d >= maxDepth) continue;
+
+            for (Direction dir : Direction.values()) {
+                BlockPos next = current.relative(dir);
+                if (depth.containsKey(next)) continue;
+                if (!isReplacable(next) || isLiquid(next)) continue;
+                if (reach(next) > range + 1) continue;
+
+                depth.put(next, d + 1);
+                queue.add(next);
+            }
+        }
+
+        return Optional.empty();
     }
 
     public static Optional<BlockHitResult> getHitPlace(BlockPos pos, double range, boolean throughWalls, boolean airPlace) {
