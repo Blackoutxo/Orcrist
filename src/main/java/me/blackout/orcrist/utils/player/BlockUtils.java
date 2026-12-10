@@ -109,10 +109,19 @@ public class BlockUtils {
 
         // Scaffold
         BlockPos target = pos;
-        if (scaffold > 0 && airPlace) target = scaffoldStep(pos, block, range, throughWalls, scaffold).orElse(pos);
+        Optional<BlockHitResult> result = canPlaceBlock(pos, block, true) ?
+                getHitPlace(target, range, throughWalls, airPlace)
+                : Optional.empty();
 
-        // BHR
-        Optional<BlockHitResult> result = getHitPlace(target, range, throughWalls, airPlace);
+        if (result.isEmpty() && scaffold > 0) {
+            Optional<BlockPos> step = scaffoldStep(target, block, range, throughWalls, scaffold);
+
+            if (step.isPresent()) {
+                target = step.get();
+                result = getHitPlace(target, range, throughWalls, false);
+            }
+        }
+
         if (result.isEmpty()) return false;
 
         InvUtils.swap(slot, swapBack);
