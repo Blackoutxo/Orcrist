@@ -239,7 +239,7 @@ public class CevBreaker extends Module {
                     }
                 }
 
-                BlockUtils.place(pos, obsidian, range.get(), throughWalls.get(), rotate.get(), swing.get(), false, airPlace.get(), 3);
+                BlockUtils.place(pos, obsidian, range.get(), throughWalls.get(), rotate.get(), false, swing.get(), airPlace.get(), 4);
                 obsidianPos = pos;
                 timer = delay.get() + 1;
             } else timer++;
