@@ -76,40 +76,43 @@ public class BlockUtils {
     }
 
     // Place
-    public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate, boolean swapBack) {
-        return place(pos, item, range, throughWalls, rotate, swapBack, true);
+    public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate, boolean swing, boolean swapBack) {
+        return place(pos, item, range, throughWalls, rotate, swing, swapBack, true);
     }
 
-    public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate, boolean swapBack, boolean swing) {
-        if (item.isHotbar()) return place(pos, InteractionHand.MAIN_HAND, item.slot(), range, throughWalls, rotate, swapBack, swing, true);
-        else if (item.isOffhand()) return place(pos, InteractionHand.OFF_HAND, mc.player.getInventory().getSelectedSlot(), range, throughWalls, rotate, swapBack, swing, true);
+    public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate, boolean swing, boolean swapBack, boolean airPlace) {
+        return place(pos, item, range, throughWalls, rotate, swapBack, swing, airPlace, 4);
+    }
+
+    public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate, boolean swapBack, boolean swing, boolean airPlace, int scaffold) {
+        if (item.isHotbar()) return place(pos, InteractionHand.MAIN_HAND, item.slot(), range, throughWalls, rotate, swapBack, swing, airPlace, scaffold);
+        else if (item.isOffhand()) return place(pos, InteractionHand.OFF_HAND, mc.player.getInventory().getSelectedSlot(), range, throughWalls, rotate, swapBack, swing, airPlace, scaffold);
         return false;
     }
 
-    public static boolean place(BlockPos pos, InteractionHand hand, int slot, double range, boolean throughWalls, boolean rotate, boolean swapBack, boolean swing, boolean airPlace) {
+    public static boolean place(BlockPos pos, InteractionHand hand, int slot, double range, boolean throughWalls, boolean rotate, boolean swapBack, boolean swing, boolean airPlace, int scaffold) {
         if (slot < 0 || slot > 8) return false;
 
-        Optional<BlockHitResult> result = getHitPlace(pos, range, throughWalls, airPlace);
-        if (result.isEmpty()) return false;
-
+        // Item
         ItemStack item = hand == InteractionHand.MAIN_HAND ? mc.player.getInventory().getItem(slot) : mc.player.getInventory().getItem(40);
         if (!(item.getItem() instanceof BlockItem)) return false;
 
-        if (rotate) {
-            InvUtils.swap(slot, swapBack);
+        // Scaffold
+        BlockPos target = pos;
+        if (scaffold > 0) target = scaffoldStep(pos, range, throughWalls, scaffold).orElse(pos);
 
-            Rotations.rotate(result.get().getLocation());
-            mc.gameMode.useItemOn(mc.player, hand, result.get());
+        // BHR
+        Optional<BlockHitResult> result = getHitPlace(pos, range, throughWalls, airPlace && target.equals(pos));
+        if (result.isEmpty()) return false;
 
-        } else {
+        InvUtils.swap(slot, swapBack);
 
-            InvUtils.swap(slot, swapBack);
-            mc.gameMode.useItemOn(mc.player, hand, result.get());
-        }
+        if (rotate) Rotations.rotate(result.get().getLocation());
+        mc.gameMode.useItemOn(mc.player, hand, result.get());
 
         if (swing) PlayerUtils.swing(hand);
 
-        return true;
+        return target.equals(pos);
     }
 
     public static Optional<BlockPos> scaffoldStep(BlockPos target, double range, boolean throughWalls, int maxDepth) {
