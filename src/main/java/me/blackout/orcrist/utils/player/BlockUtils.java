@@ -13,10 +13,13 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 import java.util.*;
 
@@ -25,6 +28,10 @@ import static me.blackout.orcrist.Orcrist.mc;
 public class BlockUtils {
 
     private BlockUtils() {}
+
+    public static Block getBlock(BlockPos pos) {
+        return getState(pos).getBlock();
+    }
 
     public static BlockState getState(BlockPos pos) {
         return mc.level.getBlockState(pos);
@@ -97,12 +104,15 @@ public class BlockUtils {
         ItemStack item = hand == InteractionHand.MAIN_HAND ? mc.player.getInventory().getItem(slot) : mc.player.getInventory().getItem(40);
         if (!(item.getItem() instanceof BlockItem)) return false;
 
+        // Block
+        Block block = ((BlockItem) item.getItem()).getBlock();
+
         // Scaffold
         BlockPos target = pos;
-        if (scaffold > 0) target = scaffoldStep(pos, range, throughWalls, scaffold).orElse(pos);
+        if (scaffold > 0 && airPlace) target = scaffoldStep(pos, block, range, throughWalls, scaffold).orElse(pos);
 
         // BHR
-        Optional<BlockHitResult> result = getHitPlace(pos, range, throughWalls, airPlace && target.equals(pos));
+        Optional<BlockHitResult> result = getHitPlace(target, range, throughWalls, airPlace);
         if (result.isEmpty()) return false;
 
         InvUtils.swap(slot, swapBack);
@@ -115,7 +125,7 @@ public class BlockUtils {
         return target.equals(pos);
     }
 
-    public static Optional<BlockPos> scaffoldStep(BlockPos target, double range, boolean throughWalls, int maxDepth) {
+    public static Optional<BlockPos> scaffoldStep(BlockPos target, Block block, double range, boolean throughWalls, int maxDepth) {
         if (!isReplacable(target)) return Optional.empty();
 
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
@@ -127,6 +137,8 @@ public class BlockUtils {
         while (!queue.isEmpty() && depth.size() < 512) {
             BlockPos current = queue.poll();
             int d = depth.get(current);
+
+            if (!canPlaceBlock(current, block, true)) continue;
 
             boolean hitPresent = getHitPlace(current, range, throughWalls, false).isPresent();
 
@@ -164,13 +176,17 @@ public class BlockUtils {
             candidates.add(new BlockHitResult(faceCenter(neighbour, face), face, neighbour, false));
         }
 
-        if (!candidates.isEmpty()) {
-            return candidates.stream().min(Comparator.comparingDouble(h -> h.getLocation().distanceToSqr(eye)));
-        }
-
+        if (!candidates.isEmpty()) return candidates.stream().min(Comparator.comparingDouble(h -> h.getLocation().distanceToSqr(eye)));
         if (airPlace && reach(pos) <= range) return Optional.of(new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
 
         return candidates.stream().min(Comparator.comparingDouble(h -> h.getLocation().distanceToSqr(eye)));
+    }
+
+    public static boolean canPlaceBlock(BlockPos pos, Block block, boolean checkEntities) {
+        if (pos == null) return false;
+        if (!Level.isInSpawnableBounds(pos)) return false;
+        if (!mc.level.getBlockState(pos).canBeReplaced()) return false;
+        return !checkEntities || mc.level.isUnobstructed(block.defaultBlockState(), pos, CollisionContext.empty());
     }
 
     // Break
