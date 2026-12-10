@@ -332,7 +332,7 @@ public class AutoCity extends Module {
             return;
         }
 
-        if (!BlockUtils.place(below, obsidian, breakRange.get(), throughWalls.get(), rotate.get(), false, swing.get())) {
+        if (!BlockUtils.place(below, obsidian, breakRange.get(), throughWalls.get(), rotate.get(), swing.get(), false)) {
             error("Couldn't place support!");
             placed = true;
         }

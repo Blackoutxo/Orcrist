@@ -81,6 +81,13 @@ public class CevBreaker extends Module {
             .build()
     );
 
+    public final Setting<Boolean> airPlace = add(new BoolSetting.Builder()
+            .name("Air Place")
+            .description("Whether to place in air or not, useful for strict servers.")
+            .defaultValue(false)
+            .build()
+    );
+
     public final Setting<Boolean> rotate = add(new BoolSetting.Builder()
             .name("Rotate")
             .description("Rotates to block of interaction.")
@@ -232,7 +239,7 @@ public class CevBreaker extends Module {
                     }
                 }
 
-                BlockUtils.place(pos, obsidian, range.get(), throughWalls.get(), rotate.get(), false);
+                BlockUtils.place(pos, obsidian, range.get(), throughWalls.get(), rotate.get(), swing.get(), false, airPlace.get(), 3);
                 obsidianPos = pos;
                 timer = delay.get() + 1;
             } else timer++;
