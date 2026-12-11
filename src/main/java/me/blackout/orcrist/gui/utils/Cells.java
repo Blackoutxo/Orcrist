@@ -16,15 +16,16 @@ public class Cells {
         KeybindSetting keyBind = null;
 
         for (Setting<?> setting : module.getSettings()) {
+
             if (setting instanceof KeybindSetting k && k.name.startsWith("Key Bind")) {
                 keyBind = k;
                 continue;
             }
             Widget cell = create(setting);
-            if (cell != null) table.add(setting.name, cell);
+            if (cell != null) table.add(setting.name, cell, setting::isVisible);
         }
 
-        if (keyBind != null) table.add(keyBind.name, new WKeybind(keyBind));
+        if (keyBind != null) table.add(keyBind.name, new WKeybind(keyBind), () -> true);
     }
 
     private static Widget create(Setting<?> s) {
