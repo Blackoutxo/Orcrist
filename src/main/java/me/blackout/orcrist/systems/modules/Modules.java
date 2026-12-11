@@ -9,6 +9,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import me.blackout.orcrist.eventBus.EventHandler;
 import me.blackout.orcrist.events.KeyInputEvent;
 import me.blackout.orcrist.systems.modules.combat.AutoCity;
+import me.blackout.orcrist.systems.modules.combat.AutoTotem;
 import me.blackout.orcrist.systems.modules.combat.CevBreaker;
 import me.blackout.orcrist.systems.modules.combat.KillAura;
 import me.blackout.orcrist.utils.Utils;
@@ -39,6 +40,7 @@ public class  Modules {
     // Combat
     private static void combat() {
         add(new AutoCity());
+        add(new AutoTotem());
         add(new CevBreaker());
         add(new KillAura());
     }

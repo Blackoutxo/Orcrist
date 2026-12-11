@@ -31,13 +31,16 @@ public class AutoTotem extends Module {
     public final Setting<Integer> delay = add(new IntSetting.Builder()
             .name("Delay")
             .description("Delay between action.")
+            .visible(closeScreen::get)
             .defaultValue(0)
             .minValue(0)
             .maxValue(10)
             .build()
     );
 
-
+    private boolean override;
+    private int selectedSlot = 0;
+    private int delayTick = 0;
 
     public AutoTotem() {
         super(Category.Combat, "Auto Totem", "Totem go pop pop.");
