@@ -14,13 +14,14 @@ import net.minecraft.client.input.KeyEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 import static me.blackout.orcrist.Orcrist.mc;
 
 public class WTable extends WScrollable {
     public static final int ROW_H = 20, STEP = ROW_H + GuiValues.GAP;
 
-    private record Row(String name, Widget cell) {}
+    private record Row(String name, Widget cell, BooleanSupplier visible) {}
 
     private final List<Row> rows = new ArrayList<>();
     private final GuiRenderer renderer;
@@ -34,7 +35,12 @@ public class WTable extends WScrollable {
     }
 
     public <T extends Widget> T add(String label, T cell) {
-        rows.add(new Row(label, cell));
+        rows.add(new Row(label, cell, () -> true));
+        return cell;
+    }
+
+    public <T extends Widget> T add(String label, T cell, BooleanSupplier visible) {
+        rows.add(new Row(label, cell, visible));
         return cell;
     }
 
@@ -43,21 +49,32 @@ public class WTable extends WScrollable {
         int rowY = y - scroll;
 
         for (Row row : rows) {
+            if (!row.visible.getAsBoolean()) continue;
             row.cell.setBound(x + labelW, rowY, w - labelW, ROW_H);
             rowY += STEP;
         }
     }
 
+    private int visibleCount() {
+        int n = 0;
+        for (Row row : rows) if (row.visible.getAsBoolean()) n++;
+        return n;
+    }
+
     @Override
     public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        clampScroll(rows.size() * STEP);
+        clampScroll(visibleCount() * STEP);
 
         // Place Widgets
         place();
 
+        // Set focus null if not visible
+        if (focusedCell != null && rows.stream().noneMatch(r -> r.cell == focusedCell && r.visible.getAsBoolean())) setCellFocus(null);
+
         Renderer2D.startScissor(graphics, x, y, w, h);
 
         for (Row row : rows) {
+            if (!row.visible.getAsBoolean()) continue;
             int rowY = row.cell.y;
             if (rowY + ROW_H < y || rowY > y + h) continue;
 
@@ -75,6 +92,7 @@ public class WTable extends WScrollable {
         place();
 
         for (Row row : rows) {
+            if (!row.visible.getAsBoolean()) continue;
             if (row.cell.contains(mouseX, mouseY) && row.cell.mouseClicked(mouseX, mouseY, button)) {
                 pressed = row.cell;
                 setCellFocus(row.cell);
