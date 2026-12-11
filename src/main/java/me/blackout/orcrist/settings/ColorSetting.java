@@ -8,6 +8,7 @@ package me.blackout.orcrist.settings;
 import net.minecraft.nbt.CompoundTag;
 
 import java.awt.*;
+import java.util.function.BooleanSupplier;
 
 public class ColorSetting extends Setting<Color> {
     public ColorSetting(Builder builder) {
@@ -49,6 +50,7 @@ public class ColorSetting extends Setting<Color> {
         private String name;
         private String description;
         private Color defaultValue = new Color(255, 255, 255, 255);
+        private BooleanSupplier visible = () -> true;
 
         public Builder name(String name) {
             this.name = name;
@@ -65,9 +67,17 @@ public class ColorSetting extends Setting<Color> {
             return this;
         }
 
+        public Builder visible(BooleanSupplier visible) {
+            this.visible = visible;
+            return this;
+        }
+
         public ColorSetting build() {
             if (name.isBlank()) throw new IllegalStateException("Settings name can't be blank");
-            return new ColorSetting(this);
+
+            ColorSetting setting = new ColorSetting(this);
+            setting.setVisible(visible);
+            return setting;
         }
     }
 }

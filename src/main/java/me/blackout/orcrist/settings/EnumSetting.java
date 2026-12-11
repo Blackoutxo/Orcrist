@@ -7,6 +7,8 @@ package me.blackout.orcrist.settings;
 
 import net.minecraft.nbt.CompoundTag;
 
+import java.util.function.BooleanSupplier;
+
 public class EnumSetting<E extends Enum<E>> extends Setting<E> {
     private final E[] values;
 
@@ -16,11 +18,11 @@ public class EnumSetting<E extends Enum<E>> extends Setting<E> {
     }
 
     public void cycle() {
-        value = values[(value.ordinal() + 1) % values.length];
+        value = values[(value.ordinal() + 1 + values.length) % values.length];
     }
 
     public void prev() {
-        value = values[(value.ordinal() - 1) % values.length];
+        value = values[(value.ordinal() - 1 + values.length) % values.length];
     }
 
     public E[] getValues() {
@@ -48,6 +50,7 @@ public class EnumSetting<E extends Enum<E>> extends Setting<E> {
         private String name;
         private String description;
         private E defaultValue;
+        private BooleanSupplier visible = () -> true;
 
         public Builder<E> name(String name) {
             this.name = name;
@@ -64,13 +67,18 @@ public class EnumSetting<E extends Enum<E>> extends Setting<E> {
             return this;
         }
 
-        public EnumSetting<E> build() {
-            if (name.isBlank())
-                throw new IllegalStateException("Settings name cannot be empty");
-            else if (defaultValue == null)
-                throw new IllegalStateException("Default value cannot be empty");
+        public Builder visible(BooleanSupplier visible) {
+            this.visible = visible;
+            return this;
+        }
 
-            return new EnumSetting<>(this);
+        public EnumSetting<E> build() {
+            if (name.isBlank()) throw new IllegalStateException("Settings name cannot be empty");
+            else if (defaultValue == null) throw new IllegalStateException("Default value cannot be empty");
+
+            EnumSetting<E> setting = new EnumSetting<>(this);
+            setting.setVisible(visible);
+            return setting;
         }
     }
 }

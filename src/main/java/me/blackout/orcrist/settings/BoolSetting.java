@@ -7,6 +7,8 @@ package me.blackout.orcrist.settings;
 
 import net.minecraft.nbt.CompoundTag;
 
+import java.util.function.BooleanSupplier;
+
 public class BoolSetting extends Setting<Boolean> {
     private BoolSetting(Builder builder) {
         super(builder.name, builder.description, builder.defaultValue);
@@ -28,6 +30,7 @@ public class BoolSetting extends Setting<Boolean> {
         private String name;
         private String description;
         private boolean defaultValue;
+        private BooleanSupplier visible = () -> true;
 
         public Builder name(String name) {
             this.name = name;
@@ -44,11 +47,18 @@ public class BoolSetting extends Setting<Boolean> {
             return this;
         }
 
+        public Builder visible(BooleanSupplier visible) {
+            this.visible = visible;
+            return this;
+        }
+
         public BoolSetting build() {
             if (name.isBlank())
                 throw new IllegalStateException("Setting name cannot be blank");
 
-            return new BoolSetting(this);
+            BoolSetting setting = new BoolSetting(this);
+            setting.setVisible(visible);
+            return setting;
         }
     }
 }

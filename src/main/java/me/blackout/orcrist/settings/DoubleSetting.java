@@ -7,6 +7,8 @@ package me.blackout.orcrist.settings;
 
 import net.minecraft.nbt.CompoundTag;
 
+import java.util.function.BooleanSupplier;
+
 public class DoubleSetting extends Setting<Double> {
     public final double minValue, maxValue;
 
@@ -26,12 +28,11 @@ public class DoubleSetting extends Setting<Double> {
         value = tag.getDoubleOr(name, value);
     }
 
-    public double progress() { return (value - minValue) / (maxValue - minValue); }
-
     public static class Builder {
         private String name;
         private String description;
         private double defaultValue, minValue, maxValue;
+        private BooleanSupplier visible = () -> true;
 
         public Builder name(String name) {
             this.name = name;
@@ -58,9 +59,17 @@ public class DoubleSetting extends Setting<Double> {
             return this;
         }
 
+        public Builder visible(BooleanSupplier visible) {
+            this.visible = visible;
+            return this;
+        }
+
         public DoubleSetting build() {
             if (name.isBlank()) throw new IllegalStateException("Setting name cannot be blank");
-            return new DoubleSetting(this);
+
+            DoubleSetting setting = new DoubleSetting(this);
+            setting.setVisible(visible);
+            return setting;
         }
     }
 }

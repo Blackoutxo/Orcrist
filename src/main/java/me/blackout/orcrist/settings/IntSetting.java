@@ -7,6 +7,8 @@ package me.blackout.orcrist.settings;
 
 import net.minecraft.nbt.CompoundTag;
 
+import java.util.function.BooleanSupplier;
+
 public class IntSetting extends Setting<Integer> {
     public final int minValue, maxValue;
 
@@ -26,15 +28,12 @@ public class IntSetting extends Setting<Integer> {
         value = tag.getIntOr(name, value);
     }
 
-    public double progress() {
-        return (double) (value - minValue) / (maxValue - minValue);
-    }
-
     public static class Builder {
         private String name;
         private String description;
         private int defaultValue;
         private int minValue, maxValue;
+        private BooleanSupplier visible = () -> true;
 
         public Builder name(String name) {
             this.name = name;
@@ -61,9 +60,17 @@ public class IntSetting extends Setting<Integer> {
             return this;
         }
 
+        public Builder visible(BooleanSupplier visible) {
+            this.visible = visible;
+            return this;
+        }
+
         public IntSetting build() {
             if (name.isBlank()) throw new IllegalStateException("Settings name cannot be left blank.");
-            return new IntSetting(this);
+
+            IntSetting setting = new IntSetting(this);
+            setting.setVisible(visible);
+            return setting;
         }
     }
 }
