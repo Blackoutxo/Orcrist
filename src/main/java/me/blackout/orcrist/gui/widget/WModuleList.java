@@ -28,6 +28,7 @@ public class WModuleList extends WScrollable {
     private Category lastCategory;
 
     private Map<Module, Double> hoverW = new HashMap<>();
+    private Map<Module, Double> activeB = new HashMap<>();
 
     private Identifier DOT = Identifier.fromNamespaceAndPath("orcrist", "icons/dots.png");
 
@@ -67,10 +68,16 @@ public class WModuleList extends WScrollable {
 
         boolean active = hover && (m != renderer.selected);
         double curt = hoverW.getOrDefault(m, 0.0);
+        double act = activeB.getOrDefault(m, (double) (cardY + GuiValues.CARD_H));
+
         curt = Utils.animate(curt, active ? w : 0, 10.0);
+        act = Utils.animate(act, m.isActive() ? GuiValues.CARD_H : 0, 10.0);
+
+        activeB.put(m, act);
         hoverW.put(m, curt);
 
         if (curt > 0.5) Renderer2D.quadWH(graphics, x, cardY, (int) curt, GuiValues.CARD_H, GuiValues.CARD_HOV);
+        if (act > 0.5) Renderer2D.quadWH(graphics, x, cardY + GuiValues.CARD_H, 1, (int) act, GuiValues.ACCENT);
 
         Renderer2D.quadWH(graphics, x, cardY + GuiValues.CARD_H, w, 2, new Color(24, 24, 24, 50));
         renderer.text(graphics, m.name, x + 5, cardY + 4, 10, GuiValues.TEXT);
