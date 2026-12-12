@@ -33,7 +33,7 @@ public class WSidebar extends Widget {
 
     @Override
     public void render(GuiGraphicsExtractor graphics, int cx, int cy) {
-        Renderer2D.quadWH(graphics, x, y, w, h, GuiValues.SIDEBAR_BG);
+        Renderer2D.quadRounded(graphics, x, y, w, h, 5, GuiValues.SIDEBAR_BG);
 
         Category[] all = Category.values();
 
