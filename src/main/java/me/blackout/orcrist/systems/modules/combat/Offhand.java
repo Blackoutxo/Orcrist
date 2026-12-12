@@ -33,8 +33,11 @@ public class Offhand extends Module {
             .build()
     );
 
+    public static Offhand Instance;
+
     public Offhand() {
         super(Category.Combat, "OffHand", "Holds necessity in offhand.");
+        Instance = this;
     }
 
     public boolean swap() {
