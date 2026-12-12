@@ -17,7 +17,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-public class Config {
+public class Systems {
     private static final Path DIR = FabricLoader.getInstance().getGameDir().resolve("orcrist");
     private static final Path File = DIR.resolve("orcrist.dat");
 
@@ -28,7 +28,7 @@ public class Config {
         // Each module and settings
         for (Module m : Modules.all()) {
             CompoundTag mod = new CompoundTag();
-            mod.putBoolean("enabled", m.isEnabled());
+            mod.putBoolean("active", m.isActive());
 
             CompoundTag settings = new CompoundTag();
             for (Setting<?> s : m.getSettings()) s.save(settings);
@@ -66,7 +66,7 @@ public class Config {
                 s.load(settings);
             }
 
-            m.setEnabled(mod.getBooleanOr("enabled", false));
+            m.setEnabled(mod.getBooleanOr("active", false));
         }
     }
 }
