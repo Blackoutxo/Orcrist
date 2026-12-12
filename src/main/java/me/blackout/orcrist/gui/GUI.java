@@ -7,7 +7,7 @@ package me.blackout.orcrist.gui;
 
 import me.blackout.orcrist.gui.theme.OrcristGuiTheme;
 import me.blackout.orcrist.gui.utils.GuiValues;
-import me.blackout.orcrist.systems.Config;
+import me.blackout.orcrist.systems.Systems;
 import me.blackout.orcrist.utils.Utils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -85,7 +85,7 @@ public class GUI extends Screen {
 
     @Override
     public void onClose() {
-        Config.save();
+        Systems.save();
         mc.gui.setScreen(parent);
         super.onClose();
     }
