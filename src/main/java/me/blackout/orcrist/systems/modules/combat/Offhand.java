@@ -41,7 +41,7 @@ public class Offhand extends Module {
     }
 
     public boolean swap() {
-        if (!isEnabled() || mc.player == null) return false;
+        if (!isActive() || mc.player == null) return false;
         FindItemResult crystal = InvUtils.find(Items.END_CRYSTAL);
 
         if (InvUtils.testInOffhand(Items.END_CRYSTAL) || InvUtils.testInMainHand(Items.END_CRYSTAL)) return false;
