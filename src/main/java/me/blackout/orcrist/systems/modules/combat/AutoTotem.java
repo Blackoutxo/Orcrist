@@ -72,8 +72,9 @@ public class AutoTotem extends Module {
 
         Module offhand = new Offhand();
 
-        if (offhand.isEnabled() && smartCheck()) {
-
+        if (offhand.isActive() && smartCheck()) {
+            if (Offhand.Instance.swap()) coolDown = delay.get();
+            return;
         }
 
         if (reSwap.get()) {

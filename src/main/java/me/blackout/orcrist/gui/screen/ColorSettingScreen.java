@@ -14,7 +14,7 @@ import me.blackout.orcrist.gui.widget.WSlider;
 import me.blackout.orcrist.gui.widget.WTable;
 import me.blackout.orcrist.renderer.Renderer2D;
 import me.blackout.orcrist.settings.ColorSetting;
-import me.blackout.orcrist.systems.Config;
+import me.blackout.orcrist.systems.Systems;
 import me.blackout.orcrist.utils.Utils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -82,6 +82,6 @@ public class ColorSettingScreen extends WidgetScreen {
 
     @Override
     protected void onClosed() {
-        Config.save();
+        Systems.save();
     }
 }
