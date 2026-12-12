@@ -24,7 +24,7 @@ public abstract class Module {
     public final Category category;
     public final Minecraft mc;
 
-    private boolean enabled;
+    private boolean active;
 
     private final List<Setting> settings = new ArrayList<>();
     public final KeybindSetting keyBind = add(new KeybindSetting());
@@ -36,14 +36,14 @@ public abstract class Module {
         this.mc = Minecraft.getInstance();
     }
 
-    public boolean isEnabled() {
-        return enabled;
+    public boolean isActive() {
+        return active;
     }
 
     public void toggle() {
-        enabled = !enabled;
+        active = !active;
 
-        if (enabled) {
+        if (active) {
             Orcrist.EVENT_BUS.subscribe(this);
             sendToggledMsg();
             onActivate();
@@ -67,11 +67,11 @@ public abstract class Module {
     }
 
     public void setEnabled(boolean state) {
-        if (state != enabled) toggle();
+        if (state != active) toggle();
     }
 
     private void sendToggledMsg() {
-        ChatUtils.sendMsg(name + " toggled " + (enabled ? ChatFormatting.GREEN + "On" : ChatFormatting.RED + "Off"));
+        ChatUtils.sendMsg(name + ChatFormatting.GRAY + " toggled " + (active ? ChatFormatting.GREEN + "On" : ChatFormatting.RED + "Off"));
     }
 
     public void info(String message) {
