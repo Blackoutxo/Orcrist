@@ -289,7 +289,8 @@ public class AutoCity extends Module {
         List<Player> targets = new ArrayList<>();
 
         for (Player p : mc.level.players()) {
-            if (p == mc.player || p.isCreative() || !TargetUtils.isValidTarget(p)) continue;
+            if (p == mc.player || !TargetUtils.isValidTarget(p)) continue;
+            if (p.isCreative()) continue;
             if (PlayerUtils.distanceTo(p) > targetRange.get()) continue;
             if (findCity(p) == null) continue;
             targets.add(p);
@@ -338,19 +339,19 @@ public class AutoCity extends Module {
         }
     }
 
-//    private int breakTick(BlockPos pos, FindItemResult pickaxe) {
-//        if (mc.player.getAbilities().instabuild) return 1;
-//
-//        var inv = mc.player.getInventory();
-//        int old = inv.getSelectedSlot();
-//        inv.setSelectedSlot(pickaxe.slot());
-//
-//        float progress = BlockUtils.getState(pos).getDestroyProgress(mc.player, mc.level, pos);
-//        inv.setSelectedSlot(old);
-//
-//        if (progress <= 0) return -1;
-//        return Math.max(1, (int) Math.ceil(0.6999 / progress));
-//    }
+    private int breakTick(BlockPos pos, FindItemResult pickaxe) {
+        if (mc.player.getAbilities().instabuild) return 1;
+
+        var inv = mc.player.getInventory();
+        int old = inv.getSelectedSlot();
+        inv.setSelectedSlot(pickaxe.slot());
+
+        float progress = BlockUtils.getState(pos).getDestroyProgress(mc.player, mc.level, pos);
+        inv.setSelectedSlot(old);
+
+        if (progress <= 0) return -1;
+        return Math.max(1, (int) Math.ceil(0.6999 / progress));
+    }
 
     @EventHandler
     private void onRender3D(Renderer3DEvent event) {
