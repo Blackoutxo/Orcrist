@@ -32,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class CevBreaker extends Module {
 
@@ -241,7 +242,7 @@ public class CevBreaker extends Module {
 
                 BlockUtils.place(pos, obsidian, range.get(), throughWalls.get(), rotate.get(), false, swing.get(), airPlace.get(), 4);
                 obsidianPos = pos;
-                timer = delay.get() + 1;
+                timer = 0;
             } else timer++;
         }
 
@@ -256,7 +257,7 @@ public class CevBreaker extends Module {
                     }
                 }
 
-                interact(pos, endCrystal, Direction.UP);
+                interact(pos, endCrystal);
                 crystalTimer = 0;
             } else crystalTimer++;
         }
@@ -265,7 +266,7 @@ public class CevBreaker extends Module {
         if (BlockUtils.getState(pos).getBlock() == Blocks.OBSIDIAN && getCrystal(pos) != null) {
             mine(pos, pickaxe);
 
-            crystalTimer = delay.get() + 1;
+            crystalTimer = 0;
             obsidianPos = pos;
         }
 
@@ -291,16 +292,18 @@ public class CevBreaker extends Module {
     }
 
     // Placing
-    private void interact(BlockPos pos, FindItemResult item, Direction direction) {
+    private void interact(BlockPos pos, FindItemResult item) {
         if (!item.found() || !(item.isHotbar() || item.isOffhand())) return;
+
+        Optional<Direction> face = BlockUtils.getBreakHit(pos, range.get(), throughWalls.get());
 
         InteractionHand hand = item.isOffhand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         if (hand == InteractionHand.MAIN_HAND) InvUtils.swap(item.slot(), false);
 
-        Vec3 hit = BlockUtils.faceCenter(pos, direction);
+        Vec3 hit = BlockUtils.faceCenter(pos, face.get());
         if (rotate.get()) Rotations.rotate(hit);
 
-        mc.gameMode.useItemOn(mc.player, hand, new BlockHitResult(hit, direction, pos, true));
+        mc.gameMode.useItemOn(mc.player, hand, new BlockHitResult(hit, face.get(), pos, false));
         if (swing.get()) PlayerUtils.swing(hand);
     }
 
