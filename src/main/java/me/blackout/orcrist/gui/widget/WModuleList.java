@@ -68,7 +68,7 @@ public class WModuleList extends WScrollable {
 
         boolean active = hover && (m != renderer.selected);
         double curt = hoverW.getOrDefault(m, 0.0);
-        double act = activeB.getOrDefault(m, (double) (cardY + GuiValues.CARD_H));
+        double act = activeB.getOrDefault(m, 0.0);
 
         curt = Utils.animate(curt, active ? w : 0, 10.0);
         act = Utils.animate(act, m.isActive() ? GuiValues.CARD_H : 0, 10.0);
@@ -77,7 +77,7 @@ public class WModuleList extends WScrollable {
         hoverW.put(m, curt);
 
         if (curt > 0.5) Renderer2D.quadWH(graphics, x, cardY, (int) curt, GuiValues.CARD_H, GuiValues.CARD_HOV);
-        if (act > 0.5) Renderer2D.quadWH(graphics, x, cardY + GuiValues.CARD_H, 1, (int) act, GuiValues.ACCENT);
+        if (act > 0.5) Renderer2D.quad(graphics, x, cardY + GuiValues.CARD_H, x + 1, cardY + GuiValues.CARD_H - (int) Math.round(act), GuiValues.ACCENT);
 
         Renderer2D.quadWH(graphics, x, cardY + GuiValues.CARD_H, w, 2, new Color(24, 24, 24, 50));
         renderer.text(graphics, m.name, x + 5, cardY + 4, 10, GuiValues.TEXT);
