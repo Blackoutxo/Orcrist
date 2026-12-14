@@ -88,7 +88,7 @@ public class BlockUtils {
     }
 
     public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate, boolean swing, boolean swapBack, boolean airPlace) {
-        return place(pos, item, range, throughWalls, rotate, swapBack, swing, airPlace, 4);
+        return place(pos, item, range, throughWalls, rotate, swapBack, swing, airPlace, 0);
     }
 
     public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate, boolean swapBack, boolean swing, boolean airPlace, int scaffold) {
@@ -211,7 +211,7 @@ public class BlockUtils {
         Optional<Direction> dir = getBreakHit(pos, range, throughWalls);
         if (dir.isEmpty()) return false;
 
-        //if (rotate) Rotations.rotate(faceCenter(pos, dir.get()));
+        if (rotate) Rotations.rotate(Rotations.rotateTo(faceCenter(pos, dir.get())), 10);
 
         mc.gameMode.continueDestroyBlock(pos, dir.get());
 
