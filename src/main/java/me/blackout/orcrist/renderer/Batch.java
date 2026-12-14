@@ -85,7 +85,7 @@ public class Batch {
     }
 
     private void emitLines(VertexConsumer vc, Vec3 cam) {
-        float width = mc.getWindow().getAppropriateLineWidth() + 0.3f;
+        float width = mc.getWindow().getAppropriateLineWidth();
 
         for (int i = 0; i + 1 < frame.count; i += 2) {
             int p = i * 3;
