@@ -5,6 +5,7 @@
 
 package me.blackout.orcrist.systems.modules.combat;
 
+import me.blackout.orcrist.settings.BoolSetting;
 import me.blackout.orcrist.settings.EnumSetting;
 import me.blackout.orcrist.settings.IntSetting;
 import me.blackout.orcrist.settings.Setting;
@@ -16,20 +17,25 @@ import net.minecraft.world.item.Items;
 
 public class Offhand extends Module {
 
-    public final Setting<Mode> mode = add(new EnumSetting.Builder<Mode>()
-            .name("Mode")
-            .description("Smart estimates damages, simple checks health.")
-            .defaultValue(Mode.Smart)
+    public final Setting<Hold> mode = add(new EnumSetting.Builder<Hold>()
+            .name("Item")
+            .description("Which item to hold.")
+            .defaultValue(Hold.Smart)
             .build()
     );
 
-    public final Setting<Integer> health = add(new IntSetting.Builder()
-            .name("Health")
-            .description("Minimum till to stop holding offhand item.")
-            .visible(() -> mode.get() == Mode.Simple)
-            .defaultValue(17)
-            .minValue(2)
-            .maxValue(36)
+    public final Setting<Boolean> rightGapple = add(new BoolSetting.Builder()
+            .name("Right Click Gapple")
+            .description("Will hold a enchanted golden apple when right clicked.")
+            .defaultValue(false)
+            .build()
+    );
+
+    public final Setting<Boolean> swordGapple = add(new BoolSetting.Builder()
+            .name("Sword Only")
+            .description("Will Only hold a gapple if a sword is held.")
+            .defaultValue(false)
+            .visible(rightGapple::get)
             .build()
     );
 
@@ -49,8 +55,11 @@ public class Offhand extends Module {
         return crystal.found() && InvUtils.swapWithOffhand(crystal.slot());
     }
 
-    public enum Mode {
+    public enum Hold {
         Simple,
-        Smart
+        Smart,
+        Gapple,
+        Shield,
+        Crystal,
     }
 }
