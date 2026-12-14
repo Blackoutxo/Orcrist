@@ -18,7 +18,7 @@ public class Rotations {
     public record Rotation(float yaw, float pitch) {}
 
     private static Rotation packetRot, lastSent;
-    private static int hold, visualTicks;
+    private static int hold;
 
     public enum AimPart { HEAD, BODY, FEET, NEAREST }
 
