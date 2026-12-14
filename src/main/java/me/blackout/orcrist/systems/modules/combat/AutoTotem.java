@@ -22,6 +22,23 @@ import net.minecraft.world.item.Items;
 
 public class AutoTotem extends Module {
 
+    public final Setting<Mode> mode = add(new EnumSetting.Builder<Mode>()
+            .name("Mode")
+            .description("How to hold the totem.")
+            .defaultValue(Mode.Strict)
+            .build()
+    );
+
+    public final Setting<Integer> health = add(new IntSetting.Builder()
+            .name("Health")
+            .description("Minimum amount of health to equip totem.")
+            .visible(() -> mode.get() == Mode.Smart)
+            .defaultValue(10)
+            .minValue(5)
+            .maxValue(36)
+            .build()
+    );
+
     public final Setting<Boolean> closeScreen = add(new BoolSetting.Builder()
             .name("Close Screen")
             .description("Closes screen on totem pop.")
@@ -95,14 +112,15 @@ public class AutoTotem extends Module {
         if (mc.player.isFallFlying()) return false;
         if (latency() >= 125) return false;
 
-        float health = mc.player.getHealth() + mc.player.getAbsorptionAmount();
+        float health1 = mc.player.getHealth() + mc.player.getAbsorptionAmount();
 
-        if (Offhand.Instance.mode.get() == Offhand.Mode.Simple) return health >= Offhand.Instance.health.get();
+        if (Offhand.Instance.mode.get() == Offhand.Hold.Simple)
+            return health1 <= health.get();
 
-        if (health <= 10f) return false;
-        if (mc.player.fallDistance > 3 && health - mc.player.fallDistance * 0.2 >= 2) return false;
+        if (health1 >= 10f) return false;
+        if (mc.player.fallDistance > 3 && health1 - mc.player.fallDistance * 0.2 >= 2) return false;
 
-        return health - damage() > 2f;
+        return health1 - damage() > 2f;
      }
 
      private double damage() {
@@ -145,5 +163,10 @@ public class AutoTotem extends Module {
 
         if (InvUtils.getMainHand().is(Items.TOTEM_OF_UNDYING)) InvUtils.getMainHand().shrink(1);
         else if (InvUtils.getOffhand().is(Items.TOTEM_OF_UNDYING)) InvUtils.getOffhand().shrink(1);
+    }
+
+    public enum Mode {
+        Strict,
+        Smart
     }
 }
