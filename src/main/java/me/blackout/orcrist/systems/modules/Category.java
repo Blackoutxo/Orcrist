@@ -6,7 +6,7 @@
 package me.blackout.orcrist.systems.modules;
 
 public enum Category {
-    All("All", "icons/category/All.png"), Combat("Combat", "icons/category/combat.png"), Movement("Movement", "icons/category/movement.png"), Render("Render", "icons/category/render.png"), World("World", "icons/category/world.png");
+    All("All", "icons/category/all.png"), Combat("Combat", "icons/category/combat.png"), Movement("Movement", "icons/category/movement.png"), Render("Render", "icons/category/render.png"), World("World", "icons/category/world.png");
 
     public final String name, path;
     Category(String name, String path) {
