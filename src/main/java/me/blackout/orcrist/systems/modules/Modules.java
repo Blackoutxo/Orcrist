@@ -41,6 +41,7 @@ public class  Modules {
         add(new CevBreaker());
         add(new KillAura());
         add(new Offhand());
+        add(new Surround());
     }
 
     // Render
@@ -56,9 +57,12 @@ public class  Modules {
         if (Utils.canOpen()) return;
         if (mc.player == null) return;
 
-        for (Module module : modules) {
-            if (module.keyBind.matches(event.getKeyEvent())) module.toggle();
-        }
+        for (Module module : modules) if (module.keyBind.matches(event.getKeyEvent())) module.toggle();
+    }
+
+    // Getter
+    public static Module get(Module module) {
+        return module;
     }
 
     // Search find
