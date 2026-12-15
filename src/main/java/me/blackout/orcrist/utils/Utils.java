@@ -74,6 +74,12 @@ public class Utils {
                 || screen instanceof ChatScreen;
     }
 
+    // Math
+    public static double clamp(double value, double min, double max) {
+        if (value < min) return min;
+        return Math.min(value, max);
+    }
+
     // Text input focus helpers
     public static void setHook(Consumer<Boolean> h) {
         hook = h;
