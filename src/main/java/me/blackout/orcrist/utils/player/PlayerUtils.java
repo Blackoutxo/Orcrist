@@ -5,6 +5,7 @@
 
 package me.blackout.orcrist.utils.player;
 
+import me.blackout.orcrist.utils.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ServerboundPunchPacket;
@@ -123,5 +124,14 @@ public class PlayerUtils {
 
     private static boolean clear(Vec3 from, Vec3 to) {
         return mc.level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player)).getType() == HitResult.Type.MISS;
+    }
+
+    public static void center(boolean smooth) {
+        Vec3 pos = new Vec3(mc.player.getBlockX() + 0.5, mc.player.getBlockY(), mc.player.getBlockZ() + 0.5);
+
+        if (smooth) {
+            double deltaX = Utils.clamp(pos.x - mc.player.getX(), -0.05, 0.05);
+            double deltaY;
+        }
     }
 }
