@@ -8,6 +8,7 @@ package me.blackout.orcrist.utils.player;
 import me.blackout.orcrist.utils.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -127,11 +128,38 @@ public class PlayerUtils {
     }
 
     public static void center(boolean smooth) {
+        if (mc.player == null) return;
         Vec3 pos = new Vec3(mc.player.getBlockX() + 0.5, mc.player.getBlockY(), mc.player.getBlockZ() + 0.5);
 
         if (smooth) {
-            double deltaX = Utils.clamp(pos.x - mc.player.getX(), -0.05, 0.05);
-            double deltaY;
+            double deltaX = Mth.clamp(pos.x() - mc.player.getX(), -0.05, 0.05);
+            double deltaZ = Mth.clamp(pos.z() - mc.player.getZ(), -0.05, 0.05);
+
+            double speed = 1.0;
+
+            double x = deltaX * speed;
+            double z = deltaZ * speed;
+
+            mc.player.setDeltaMovement(x, mc.player.getDeltaMovement().y, z);
+
+            return;
         }
+
+        // Packet
+        mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(
+                mc.player.getX() + (pos.x() - mc.player.getX()) / 2,
+                mc.player.getY(),
+                mc.player.getZ() + (pos.z() - mc.player.getZ()) / 2,
+                isOnGround(), mc.player.horizontalCollision
+        ));
+
+        mc.player.connection.send(new ServerboundMovePlayerPacket.Pos(
+                pos.x(),
+                mc.player.getY(),
+                pos.z(),
+                isOnGround(), mc.player.horizontalCollision
+        ));
+
+        mc.player.setPos(pos.x(), mc.player.getY(), pos.z());
     }
 }
