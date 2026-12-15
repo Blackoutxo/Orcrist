@@ -5,10 +5,13 @@
 
 package me.blackout.orcrist.systems.modules.combat;
 
+import me.blackout.orcrist.eventBus.EventHandler;
+import me.blackout.orcrist.events.TickEvent;
 import me.blackout.orcrist.renderer.ShapeMode;
 import me.blackout.orcrist.settings.*;
 import me.blackout.orcrist.systems.modules.Category;
 import me.blackout.orcrist.systems.modules.Module;
+import me.blackout.orcrist.utils.player.PlayerUtils;
 import net.minecraft.core.BlockPos;
 
 import java.awt.*;
@@ -97,7 +100,10 @@ public class Surround extends Module {
     }
 
     @Override
-    public void onActivate() {
+    public void onActivate() {}
 
+    @EventHandler
+    private void onTick(TickEvent.Pre event) {
+        PlayerUtils.center(true);
     }
 }
