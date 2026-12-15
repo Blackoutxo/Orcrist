@@ -12,6 +12,7 @@ import me.blackout.orcrist.renderer.ShapeMode;
 import me.blackout.orcrist.settings.*;
 import me.blackout.orcrist.systems.modules.Category;
 import me.blackout.orcrist.systems.modules.Module;
+import me.blackout.orcrist.utils.entity.EntityUtils;
 import me.blackout.orcrist.utils.entity.TargetPriority;
 import me.blackout.orcrist.utils.entity.TargetUtils;
 import me.blackout.orcrist.utils.player.*;
@@ -278,7 +279,7 @@ public class AutoCity extends Module {
     }
 
     private void finish() {
-        if ((selfToggle.get() && BlockUtils.isAir(cityPos)) || !init()) toggle();
+        if ((selfToggle.get() && !EntityUtils.isSurrounded(target, true)) || !init()) toggle();
     }
 
     private void sendAction(ServerboundPlayerActionPacket.Action action) {
