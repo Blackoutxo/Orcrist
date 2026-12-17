@@ -6,16 +6,30 @@
 package me.blackout.orcrist.systems.modules.combat;
 
 import me.blackout.orcrist.eventBus.EventHandler;
+import me.blackout.orcrist.events.Renderer3DEvent;
 import me.blackout.orcrist.events.TickEvent;
+import me.blackout.orcrist.renderer.Renderer3D;
 import me.blackout.orcrist.renderer.ShapeMode;
 import me.blackout.orcrist.settings.*;
 import me.blackout.orcrist.systems.modules.Category;
 import me.blackout.orcrist.systems.modules.Module;
+import me.blackout.orcrist.utils.player.BlockUtils;
+import me.blackout.orcrist.utils.player.FindItemResult;
+import me.blackout.orcrist.utils.player.InvUtils;
 import me.blackout.orcrist.utils.player.PlayerUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.BlockHitResult;
 
 import java.awt.*;
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 public class Surround extends Module {
 
@@ -64,6 +78,13 @@ public class Surround extends Module {
             .build()
     );
 
+    private final Setting<Boolean> rotate = add(new BoolSetting.Builder()
+            .name("Rotate")
+            .description("Rotates to the block of interaction.")
+            .defaultValue(true)
+            .build()
+    );
+
     public final Setting<Boolean> render = add(new BoolSetting.Builder()
             .name("Render")
             .description("Renders blocks to be broken.")
@@ -92,7 +113,8 @@ public class Surround extends Module {
             .build()
     );
 
-    private HashMap<BlockPos, Integer> surround;
+    private Item[] items = {Items.OBSIDIAN, Items.CRYING_OBSIDIAN, Items.NETHERITE_BLOCK, Items.ENDER_CHEST};
+    private List<BlockPos> positions = new ArrayList<>();
     private int tick;
 
     public Surround() {
@@ -105,5 +127,60 @@ public class Surround extends Module {
     @EventHandler
     private void onTick(TickEvent.Pre event) {
         PlayerUtils.center(true);
+
+        Block block = getBlock();
+
+        surround(block);
+    }
+
+    @Override
+    public void onDeactivate() {
+        positions.clear();
+    }
+
+    private void surround(Block block) {
+        if (block == null) return;
+
+        FindItemResult surroundBlocks = InvUtils.find(items);
+
+        for (Direction direction : Direction.values()) {
+            if (direction == Direction.UP || direction == Direction.DOWN)  continue;
+            BlockPos pos = new BlockPos(mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ()).relative(direction);
+
+            if (BlockUtils.getState(pos).getBlock().getExplosionResistance() < 600.0f && BlockUtils.canPlaceBlock(pos, block, true))
+                positions.add(pos);
+        }
+
+        // Return on empty positions & items availability
+        if (!positions.isEmpty()) return;
+        if (!surroundBlocks.found() || !surroundBlocks.isHotbar()) return;
+
+        for (BlockPos pos : positions) {
+            Optional<BlockHitResult> bhr = BlockUtils.getHitPlace(pos, 3, true, airPlace.get());
+
+            if (tick <= blocksPerTick.get()) {
+
+                if (packetPlace.get()) {
+                    mc.player.connection.send(new ServerboundUseItemOnPacket(surroundBlocks.getHand(), bhr.get(), 0));
+                } else
+                    BlockUtils.place(pos, surroundBlocks, 3, true, rotate.get(), render.get(), true, true, 3);
+                tick = 0;
+            } else tick++;
+        }
+    }
+
+    private Block getBlock() {
+        Block block = null;
+        for (Item item : items) if (item instanceof BlockItem) block = ((BlockItem) item).getBlock();
+        return block;
+    }
+
+    @EventHandler
+    public void onRender3D(Renderer3DEvent event) {
+        if (!render.get() || positions.isEmpty()) return;
+
+        for (BlockPos pos : positions) {
+            Renderer3D.box(pos, sideColor.get(), lineColor.get(), shapeMode.get());
+        }
     }
 }
