@@ -84,11 +84,7 @@ public class BlockUtils {
 
     // Place
     public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate, boolean swing, boolean swapBack) {
-        return place(pos, item, range, throughWalls, rotate, swing, swapBack, true);
-    }
-
-    public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate, boolean swing, boolean swapBack, boolean airPlace) {
-        return place(pos, item, range, throughWalls, rotate, swapBack, swing, airPlace, 0);
+        return place(pos, item, range, throughWalls, rotate, swapBack, swing, true, 0);
     }
 
     public static boolean place(BlockPos pos, FindItemResult item, double range, boolean throughWalls, boolean rotate, boolean swapBack, boolean swing, boolean airPlace, int scaffold) {
