@@ -87,24 +87,19 @@ public class AutoTotem extends Module {
         if (mc.gui.screen() instanceof CreativeModeInventoryScreen) return;
         if (!mc.player.containerMenu.getCarried().isEmpty()) return;
 
-        Module offhand = new Offhand();
-
-        if (offhand.isActive() && smartCheck()) {
-            if (Offhand.Instance.swap()) coolDown = delay.get();
-            return;
-        }
-
         if (reSwap.get()) {
             if (ticks > 0) ticks--;
             else { ticks = delay.get(); override = true; }
         }
 
-        boolean inOffhand = InvUtils.getOffhand().is(Items.TOTEM_OF_UNDYING);
+        if (mode.get() == Mode.Strict) InvUtils.swapWithOffhand(totem.slot());
 
-        if (inOffhand && !override) return;
+        boolean inOffhand = InvUtils.getOffhand().is(Items.TOTEM_OF_UNDYING);
         if (!totem.found()) return;
 
-        if (InvUtils.swapWithOffhand(totem.slot())) coolDown = delay.get();
+        if (mode.get() == Mode.Smart && smartCheck())
+            if (InvUtils.swapWithOffhand(totem.slot()) && override && !inOffhand) coolDown = delay.get();
+
         override = false;
     }
 
@@ -114,36 +109,34 @@ public class AutoTotem extends Module {
 
         float health1 = mc.player.getHealth() + mc.player.getAbsorptionAmount();
 
-        if (Offhand.Instance.mode.get() == Offhand.Hold.Simple)
-            return health1 <= health.get();
-
-        if (health1 >= 10f) return false;
+        if (mode.get() == Mode.Smart) return health1 <= health.get();
         if (mc.player.fallDistance > 3 && health1 - mc.player.fallDistance * 0.2 >= 2) return false;
 
-        return health1 - damage() > 2f;
+//        return (health1 - damage()) <= health.get();
+        return false;
      }
 
-     private double damage() {
-        double damage = 85;
-
-         Difficulty difficulty = mc.level.getDifficulty();
-         if (difficulty == Difficulty.EASY) damage = damage * 0.5 + 1;
-         else if (difficulty == Difficulty.HARD) damage *= 1.5;
-
-         var resistance = mc.player.getEffect(MobEffects.RESISTANCE);
-         if (resistance != null) {
-             double factor = 1 - (resistance.getAmplifier() + 1) * 0.92;
-             if (factor <= 0) return 0;
-             damage *= factor;
-         }
-
-         double armor = mc.player.getArmorValue();
-         double toughness = mc.player.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
-         double f = 2 + toughness / 4;
-         double g = Math.max(armor * 0.2, Math.min(20, armor - damage / f));
-
-         return damage * (1 - g /25);
-     }
+//     private double damage() {
+//        double damage = 85;
+//
+//         Difficulty difficulty = mc.level.getDifficulty();
+//         if (difficulty == Difficulty.EASY) damage = damage * 0.5 + 1;
+//         else if (difficulty == Difficulty.HARD) damage *= 1.5;
+//
+//         var resistance = mc.player.getEffect(MobEffects.RESISTANCE);
+//         if (resistance != null) {
+//             double factor = 1 - (resistance.getAmplifier() + 1) * 0.92;
+//             if (factor <= 0) return 0;
+//             damage *= factor;
+//         }
+//
+//         double armor = mc.player.getArmorValue();
+//         double toughness = mc.player.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+//         double f = 2 + toughness / 4;
+//         double g = Math.max(armor * 0.2, Math.min(20, armor - damage / f));
+//
+//         return damage * (1 - g /25);
+//     }
 
      private long latency() {
         var info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(mc.player.getUUID());
