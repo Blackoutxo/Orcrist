@@ -19,7 +19,7 @@ public class Offhand extends Module {
     public final Setting<Hold> mode = add(new EnumSetting.Builder<Hold>()
             .name("Item")
             .description("Which item to hold.")
-            .defaultValue(Hold.Smart)
+            .defaultValue(Hold.None)
             .build()
     );
 
@@ -55,10 +55,9 @@ public class Offhand extends Module {
     }
 
     public enum Hold {
-        Simple,
-        Smart,
         Gapple,
         Shield,
         Crystal,
+        None,
     }
 }
