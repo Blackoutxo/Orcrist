@@ -33,9 +33,9 @@ import java.util.Optional;
 
 public class Surround extends Module {
 
-    private final Setting<Integer> blocksPerTick = add(new IntSetting.Builder()
-            .name("Blocks Per Tick")
-            .description("How many blocks to be placed per tick.")
+    private final Setting<Integer> delay = add(new IntSetting.Builder()
+            .name("Delay")
+            .description("Delay in placement of blocks.")
             .defaultValue(1)
             .minValue(1)
             .maxValue(10)
@@ -115,7 +115,7 @@ public class Surround extends Module {
 
     private Item[] items = {Items.OBSIDIAN, Items.CRYING_OBSIDIAN, Items.NETHERITE_BLOCK, Items.ENDER_CHEST};
     private List<BlockPos> positions = new ArrayList<>();
-    private int tick;
+    private int timer;
 
     public Surround() {
         super(Category.Combat, "Surround", "Description.");
@@ -126,7 +126,12 @@ public class Surround extends Module {
 
     @EventHandler
     private void onTick(TickEvent.Pre event) {
-        PlayerUtils.center(true);
+        if (center.get()) PlayerUtils.center(true);
+
+        if (toggleYChange.get() && mc.player.yo != mc.player.getY()) {
+            toggle();
+            return;
+        }
 
         Block block = getBlock();
 
@@ -139,7 +144,7 @@ public class Surround extends Module {
     }
 
     private void surround(Block block) {
-        if (block == null) return;
+        if (block == null || mc.player == null) return;
 
         FindItemResult surroundBlocks = InvUtils.find(items);
 
@@ -152,20 +157,22 @@ public class Surround extends Module {
         }
 
         // Return on empty positions & items availability
-        if (!positions.isEmpty()) return;
+        if (positions.isEmpty()) return;
         if (!surroundBlocks.found() || !surroundBlocks.isHotbar()) return;
 
         for (BlockPos pos : positions) {
             Optional<BlockHitResult> bhr = BlockUtils.getHitPlace(pos, 3, true, airPlace.get());
 
-            if (tick <= blocksPerTick.get()) {
+            if (bhr.isEmpty()) return;
 
+            if (timer >= delay.get()) {
                 if (packetPlace.get()) {
                     mc.player.connection.send(new ServerboundUseItemOnPacket(surroundBlocks.getHand(), bhr.get(), 0));
                 } else
                     BlockUtils.place(pos, surroundBlocks, 3, true, rotate.get(), render.get(), true, true, 3);
-                tick = 0;
-            } else tick++;
+
+                timer = 0;
+            } else timer++;
         }
     }
 
@@ -177,10 +184,15 @@ public class Surround extends Module {
 
     @EventHandler
     public void onRender3D(Renderer3DEvent event) {
-        if (!render.get() || positions.isEmpty()) return;
+        if (!render.get()) return;
 
-        for (BlockPos pos : positions) {
-            Renderer3D.box(pos, sideColor.get(), lineColor.get(), shapeMode.get());
+        BlockPos playerPos = mc.player.blockPosition();
+
+        for (Direction direction : Direction.values()) {
+            if (direction == Direction.UP || direction == Direction.DOWN) continue;
+            BlockPos rPos = playerPos.relative(direction);
+
+            Renderer3D.box(rPos, sideColor.get(), lineColor.get(), shapeMode.get());
         }
     }
 }
