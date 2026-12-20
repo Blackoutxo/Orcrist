@@ -291,7 +291,6 @@ public class AutoCity extends Module {
 
         for (Player p : mc.level.players()) {
             if (p == mc.player || !TargetUtils.isValidTarget(p)) continue;
-            if (p.isCreative()) continue;
             if (PlayerUtils.distanceTo(p) > targetRange.get()) continue;
             if (findCity(p) == null) continue;
             targets.add(p);
