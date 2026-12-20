@@ -32,8 +32,8 @@ public class TargetUtils {
 
     public static List<LivingEntity> getTargets(double range, boolean throughWall, TargetPriority priority) {
         if (mc.player == null || mc.level == null) return List.of();
-
         List<LivingEntity> targets = new ArrayList<>();
+
         for (Entity e : mc.level.entitiesForRendering()) {
             if (e == mc.player) continue;
             if (!(e instanceof LivingEntity living)) continue;
