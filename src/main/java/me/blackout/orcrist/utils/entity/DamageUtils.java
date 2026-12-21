@@ -5,14 +5,14 @@
 
 package me.blackout.orcrist.utils.entity;
 
-import net.fabricmc.loader.impl.lib.sat4j.core.Vec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Explosion;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Math;
 
@@ -21,13 +21,52 @@ import static me.blackout.orcrist.Orcrist.mc;
 public class DamageUtils {
 
     /**
-     * Crystal Explosion from its centre
+     * Crystal, Anchor, Bed Explosion from its centre
      * */
     public static Vec3 crystalPos(BlockPos pos) {
         return new Vec3(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
     }
 
-    private static float exposure(Vec3 centre, LivingEntity entity) {
+    public static Vec3 blockCenter(BlockPos pos) {
+        return Vec3.atCenterOf(pos);
+    }
+
+    /**
+     * Generic explosion calculation
+     * */
+    private static float explosion(LivingEntity entity, Vec3 center, float power, boolean ignoreTerrain) {
+        if (mc.level == null) return 0;
+
+        double diameter = power * 2;
+        double dist = Math.sqrt(entity.distanceToSqr(center)) / diameter;
+        if (dist > 1) return 0;
+
+        double exposure = ignoreTerrain ? 1 : exposure(entity, center);
+        double impact = (1 - dist) * exposure;
+        float damage = (int) (((impact * impact + impact) / 2 * 7 * diameter) + 1);
+
+        damage = difficulty(damage);
+        damage = armor(damage, entity.getArmorValue(), (float) entity.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
+        damage = resistance(entity, damage);
+
+        return Math.max(damage, 0);
+    }
+
+    /**
+     * Crystal
+     * */
+    public static float crystal(LivingEntity entity, Vec3 center, boolean ignoreTerrain) {
+        return explosion(entity, center, 6f, ignoreTerrain);
+    }
+
+    public static float crystal(LivingEntity entity, BlockPos pos, boolean ignoreTerrain) {
+        return explosion(entity, crystalPos(pos), 6f, ignoreTerrain);
+    }
+
+    /**
+     * Player exposure value
+     * */
+    private static float exposure(LivingEntity entity, Vec3 center) {
         AABB box = entity.getBoundingBox();
 
         double xs = 1 / ((box.maxX - box.minX) * 2 + 1);
@@ -47,11 +86,15 @@ public class DamageUtils {
                             box.minY + (box.maxY - box.minY) * y,
                             box.minZ + (box.maxZ - box.minZ) * z + zo
                     );
+
+                    ClipContext ctx = new ClipContext(p, center, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity);
+                    if (mc.level.clip(ctx).getType() == HitResult.Type.MISS) hit++;
+                    total++;
                 }
             }
         }
 
-        return 0;
+        return total == 0 ? 0f : (float) hit / total;
     }
 
     /**
