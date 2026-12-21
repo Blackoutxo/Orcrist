@@ -6,6 +6,7 @@
 package me.blackout.orcrist.utils.player;
 
 import me.blackout.orcrist.utils.Utils;
+import me.blackout.orcrist.utils.entity.DamageUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
@@ -14,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PotionItem;
 import net.minecraft.world.item.component.SwingAnimation;
@@ -45,6 +47,14 @@ public class PlayerUtils {
     }
 
     // Health & survival
+    public static float healthDeduction() {
+        for (Entity entity : mc.level.entitiesForRendering()) {
+            if (entity instanceof EndCrystal) return DamageUtils.crystal(mc.player, entity.position(), false);
+        }
+
+        return 0;
+    }
+
     public static boolean shouldPause(boolean mine, boolean eat, boolean drink) {
         if (eat && (mc.player.isUsingItem() && ( mc.player.getMainHandItem().getItem().components().has(DataComponents.FOOD) || mc.player.getOffhandItem().getItem().components().has(DataComponents.FOOD)))) return true;
         if (mine && mc.gameMode.isDestroying()) return true;
