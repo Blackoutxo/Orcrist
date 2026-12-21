@@ -13,11 +13,9 @@ import me.blackout.orcrist.systems.modules.Category;
 import me.blackout.orcrist.systems.modules.Module;
 import me.blackout.orcrist.utils.player.FindItemResult;
 import me.blackout.orcrist.utils.player.InvUtils;
+import me.blackout.orcrist.utils.player.PlayerUtils;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
-import net.minecraft.world.Difficulty;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Items;
 
 public class AutoTotem extends Module {
@@ -107,36 +105,11 @@ public class AutoTotem extends Module {
         if (mc.player.isFallFlying()) return false;
         if (latency() >= 125) return false;
 
-        float health1 = mc.player.getHealth() + mc.player.getAbsorptionAmount();
-
-        if (mode.get() == Mode.Smart) return health1 <= health.get();
+        float health1 = (mc.player.getHealth() + mc.player.getAbsorptionAmount());
         if (mc.player.fallDistance > 3 && health1 - mc.player.fallDistance * 0.2 >= 2) return false;
 
-//        return (health1 - damage()) <= health.get();
-        return false;
+        return (health1 - PlayerUtils.healthDeduction()) <= health.get();
      }
-
-//     private double damage() {
-//        double damage = 85;
-//
-//         Difficulty difficulty = mc.level.getDifficulty();
-//         if (difficulty == Difficulty.EASY) damage = damage * 0.5 + 1;
-//         else if (difficulty == Difficulty.HARD) damage *= 1.5;
-//
-//         var resistance = mc.player.getEffect(MobEffects.RESISTANCE);
-//         if (resistance != null) {
-//             double factor = 1 - (resistance.getAmplifier() + 1) * 0.92;
-//             if (factor <= 0) return 0;
-//             damage *= factor;
-//         }
-//
-//         double armor = mc.player.getArmorValue();
-//         double toughness = mc.player.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
-//         double f = 2 + toughness / 4;
-//         double g = Math.max(armor * 0.2, Math.min(20, armor - damage / f));
-//
-//         return damage * (1 - g /25);
-//     }
 
      private long latency() {
         var info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(mc.player.getUUID());
