@@ -18,7 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class Orcrist implements ModInitializer {
-	public static final String MOD_ID = "orcrist";
+	public static final String MOD_ID = "Orcrist";
 	public static final Logger LOG = LoggerFactory.getLogger(MOD_ID);
 	public static EventBus EVENT_BUS = new EventBus();
 
@@ -45,6 +45,6 @@ public class Orcrist implements ModInitializer {
 	}
 
 	public static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+		return Identifier.fromNamespaceAndPath("orcrist", path);
 	}
 }
