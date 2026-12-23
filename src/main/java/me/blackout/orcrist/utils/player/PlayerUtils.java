@@ -172,4 +172,9 @@ public class PlayerUtils {
 
         mc.player.setPos(pos.x(), mc.player.getY(), pos.z());
     }
+
+    public static boolean centered() {
+        if (mc.player == null) return false;
+        return mc.player.position().equals(new Vec3(mc.player.getBlockX() + 0.5, mc.player.getBlockY(), mc.player.getBlockZ() + 0.5));
+    }
 }
