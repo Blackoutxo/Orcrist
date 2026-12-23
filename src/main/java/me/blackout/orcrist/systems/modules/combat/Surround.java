@@ -22,6 +22,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.BlockHitResult;
@@ -67,6 +68,7 @@ public class Surround extends Module {
     private final Setting<Boolean> packetPlace = add(new BoolSetting.Builder()
             .name("Packet Place")
             .description("Places necessary block with packet.")
+            .visible(airPlace::get)
             .defaultValue(false)
             .build()
     );
@@ -113,29 +115,47 @@ public class Surround extends Module {
             .build()
     );
 
-    private Item[] items = {Items.OBSIDIAN, Items.CRYING_OBSIDIAN, Items.NETHERITE_BLOCK, Items.ENDER_CHEST};
+    private final Item[] items = {Items.OBSIDIAN, Items.CRYING_OBSIDIAN, Items.NETHERITE_BLOCK, Items.ENDER_CHEST};
     private List<BlockPos> positions = new ArrayList<>();
     private int timer;
 
     public Surround() {
-        super(Category.Combat, "Surround", "Description.");
+        super(Category.Combat, "Surround", "Surrounds player with protective blocks like obsidian to tank crystal explosion.");
     }
 
     @Override
-    public void onActivate() {}
+    public void onActivate() {
+        positions.clear();
+
+        timer = 0;
+    }
 
     @EventHandler
     private void onTick(TickEvent.Pre event) {
+        if (mc.player == null) return;
+
+        // Center Player
         if (center.get()) PlayerUtils.center(true);
 
+        // Toggle off if toggle Y change is active with Y change detected
         if (toggleYChange.get() && mc.player.yo != mc.player.getY()) {
             toggle();
             return;
         }
 
-        Block block = getBlock();
+        // Item find
+        FindItemResult result = InvUtils.find(items);
+        if (!result.found() || !result.isHotbar()) return;
 
-        surround(block);
+        Block block = getBlock(result);
+        if (block == null) return;
+
+        if (timer < delay.get()) {
+            timer++;
+            return;
+        }
+
+        surround(result, block);
     }
 
     @Override
@@ -143,43 +163,45 @@ public class Surround extends Module {
         positions.clear();
     }
 
-    private void surround(Block block) {
-        if (block == null || mc.player == null) return;
+    private void surround(FindItemResult result, Block block) {
+        positions.clear();
 
-        FindItemResult surroundBlocks = InvUtils.find(items);
+        BlockPos feet = mc.player.blockPosition();
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos pos = feet.relative(direction);
 
-        for (Direction direction : Direction.values()) {
-            if (direction == Direction.UP || direction == Direction.DOWN)  continue;
-            BlockPos pos = new BlockPos(mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ()).relative(direction);
-
-            if (BlockUtils.getState(pos).getBlock().getExplosionResistance() < 600.0f && BlockUtils.canPlaceBlock(pos, block, true))
+            if (BlockUtils.getState(pos).getBlock().getExplosionResistance() < 600.0f
+                    && BlockUtils.canPlaceBlock(pos, block, true))
                 positions.add(pos);
         }
 
         // Return on empty positions & items availability
         if (positions.isEmpty()) return;
-        if (!surroundBlocks.found() || !surroundBlocks.isHotbar()) return;
 
+        boolean placed = false;
         for (BlockPos pos : positions) {
-            Optional<BlockHitResult> bhr = BlockUtils.getHitPlace(pos, 3, true, airPlace.get());
-
+            Optional<BlockHitResult> bhr = BlockUtils.getHitPlace(pos, mc.player.blockInteractionRange(), true, airPlace.get());
             if (bhr.isEmpty()) return;
 
-            if (timer >= delay.get()) {
-                if (packetPlace.get()) {
-                    mc.player.connection.send(new ServerboundUseItemOnPacket(surroundBlocks.getHand(), bhr.get(), 0));
-                } else
-                    BlockUtils.place(pos, surroundBlocks, 3, true, rotate.get(), render.get(), true, true, 3);
+            if (packetPlace.get() && airPlace.get()) {
+                // Swap to item and then packet place otherwise it's a gnarly kick
+                InvUtils.swap(result.slot(), false);
+                if (mc.player.getInventory().getSelectedSlot() != result.slot()) return;
+                mc.player.connection.send(new ServerboundUseItemOnPacket(result.getHand(), bhr.get(), 0));
 
-                timer = 0;
-            } else timer++;
+            } else {
+                BlockUtils.place(pos, result, mc.player.blockInteractionRange(), true, rotate.get(), render.get(), true, airPlace.get(), 4);
+            }
+
+            placed = true;
         }
+
+        if (placed) timer = 0;
     }
 
-    private Block getBlock() {
-        Block block = null;
-        for (Item item : items) if (item instanceof BlockItem) block = ((BlockItem) item).getBlock();
-        return block;
+    private Block getBlock(FindItemResult result) {
+        ItemStack stack = mc.player.getInventory().getItem(result.slot());
+        return stack.getItem() instanceof BlockItem bi ? bi.getBlock() : null;
     }
 
     @EventHandler
