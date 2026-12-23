@@ -43,6 +43,15 @@ public class Surround extends Module {
             .build()
     );
 
+    private final Setting<Integer> placeTick = add(new IntSetting.Builder()
+            .name("Place Tick")
+            .description("Blocks to be placed per tick.")
+            .defaultValue(1)
+            .minValue(1)
+            .maxValue(10)
+            .build()
+    );
+
     private final Setting<Boolean> center = add(new BoolSetting.Builder()
             .name("Center")
             .description("Centers you around the target surround block.")
@@ -150,11 +159,6 @@ public class Surround extends Module {
         Block block = getBlock(result);
         if (block == null) return;
 
-        if (timer < delay.get()) {
-            timer++;
-            return;
-        }
-
         surround(result, block);
     }
 
@@ -178,25 +182,31 @@ public class Surround extends Module {
         // Return on empty positions & items availability
         if (positions.isEmpty()) return;
 
-        boolean placed = false;
-        for (BlockPos pos : positions) {
-            Optional<BlockHitResult> bhr = BlockUtils.getHitPlace(pos, mc.player.blockInteractionRange(), true, airPlace.get());
-            if (bhr.isEmpty()) return;
+        if (timer >= delay.get()) {
+            int placeCount = 0;
 
-            if (packetPlace.get() && airPlace.get()) {
-                // Swap to item and then packet place otherwise it's a gnarly kick
-                InvUtils.swap(result.slot(), false);
-                if (mc.player.getInventory().getSelectedSlot() != result.slot()) return;
-                mc.player.connection.send(new ServerboundUseItemOnPacket(result.getHand(), bhr.get(), 0));
+            for (BlockPos pos : positions) {
+                if (placeCount >= placeTick.get()) break;
 
-            } else {
-                BlockUtils.place(pos, result, mc.player.blockInteractionRange(), true, rotate.get(), render.get(), true, airPlace.get(), 4);
+                Optional<BlockHitResult> bhr = BlockUtils.getHitPlace(pos, mc.player.blockInteractionRange(), true, airPlace.get());
+                if (bhr.isEmpty()) return;
+
+                if (packetPlace.get() && airPlace.get()) {
+                    // Swap to item and then packet place otherwise it's a gnarly kick
+                    InvUtils.swap(result.slot(), false);
+                    if (mc.player.getInventory().getSelectedSlot() != result.slot()) return;
+                    mc.player.connection.send(new ServerboundUseItemOnPacket(result.getHand(), bhr.get(), 0));
+                    placeCount++;
+                } else {
+                    BlockUtils.place(pos, result, mc.player.blockInteractionRange(), true, rotate.get(), false, render.get(), airPlace.get(), 4);
+                    placeCount++;
+                }
             }
 
-            placed = true;
+            timer = 0;
+        } else {
+            timer++;
         }
-
-        if (placed) timer = 0;
     }
 
     private Block getBlock(FindItemResult result) {
