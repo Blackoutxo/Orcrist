@@ -108,7 +108,7 @@ public class WModuleList extends WScrollable {
     }
 
     private Color a(Color color, float t) {
-        return new Color(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha() * t);
+        return new Color(color.getRed(), color.getGreen(), color.getBlue(), Math.round(color.getAlpha() * t));
     }
 
     @Override
