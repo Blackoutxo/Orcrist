@@ -27,6 +27,14 @@ public class Renderer2D {
     private static final Identifier CIRCLE = Identifier.fromNamespaceAndPath("orcrist", "icons/elements/circle.png");
     private static final Identifier TRIANGLE = Identifier.fromNamespaceAndPath("orcrist", "icons/elements/triangle.png");
 
+    // Corners
+    public static final int TOP_LEFT = 1, TOP_RIGHT = 2, BOTTOM_LEFT = 4, BOTTOM_RIGHT = 8;
+    public static final int TOP = TOP_LEFT | TOP_RIGHT;
+    public static final int BOTTOM = BOTTOM_LEFT | BOTTOM_RIGHT;
+    public static final int LEFT = TOP_LEFT | BOTTOM_LEFT;
+    public static final int RIGHT = TOP_RIGHT | BOTTOM_RIGHT;
+    public static final int ALL = TOP | BOTTOM;
+
     // Text
     private static final Style style = Style.EMPTY.withFont(
             FontDescription.CODEC
@@ -97,6 +105,10 @@ public class Renderer2D {
     }
 
     public static void quadRounded(GuiGraphicsExtractor graphics, int x, int y, int width, int height, double radius, Color color) {
+        quadRounded(graphics, x, y, width, height, ALL, radius, color);
+    }
+
+    public static void quadRounded(GuiGraphicsExtractor graphics, int x, int y, int width, int height, int corners, double radius, Color color) {
         int r = (int) (Math.round(Math.min(radius, Math.min(width, height)/ 2.0)));
 
         if (r <= 0) {
@@ -108,10 +120,15 @@ public class Renderer2D {
         quadWH(graphics, x, y + r, r, height - r * 2, color);
         quadWH(graphics, x + width - r, y + r, r, height - r * 2, color);
 
-        corner(graphics, x, y, r, 0, 0, color);                                //Left
-        corner(graphics, x + width - r, y, r, 1, 0, color);                 // Right
-        corner(graphics, x, y + height - r, r, 0, 1, color);                // Bottom left
-        corner(graphics, x + width - r, y + height - r, r, 1, 1, color); // Bottom right
+        cornerOrSquare(graphics, x, y, r, 0, 0, (corners & TOP_LEFT) != 0, color);
+        cornerOrSquare(graphics, x + width - r, y, r, 1, 0, (corners & TOP_RIGHT) != 0, color);
+        cornerOrSquare(graphics, x, y + height - r, r, 0, 1, (corners & BOTTOM_LEFT) != 0, color);
+        cornerOrSquare(graphics, x + width - r, y + height - r, r, 1, 1, (corners & BOTTOM_RIGHT) != 0, color);
+    }
+
+    private static void cornerOrSquare(GuiGraphicsExtractor graphics, int x, int y, int r, int flipX, int flipY, boolean round, Color color) {
+        if (round) corner(graphics, x, y, r, flipX, flipY, color);
+        else quadWH(graphics, x, y, r, r, color);
     }
 
     private static void corner(GuiGraphicsExtractor graphics, int x, int y, int radius, int qx, int qy, Color color) {
@@ -151,8 +168,6 @@ public class Renderer2D {
         graphics.outline(x, y, width, height, outlineColor.getRGB());
     }
 
-
-
     public static void fill(GuiGraphicsExtractor graphics, int x1, int y1, int x2, int y2, Color color) {
         int ax = round(Math.min(x1, x2)), ay = round(Math.min(y1, y2));
         int bx = round(Math.min(x1, x2)), by = round(Math.min(y1, y2));
@@ -162,6 +177,45 @@ public class Renderer2D {
     // Gradients
     public static void verticalGradient(GuiGraphicsExtractor graphics, double x1, double y1, double x2, double y2, Color topColor, Color bottomColor) {
         graphics.fillGradient(round(x1), round(y1), round(x2), round(y2), topColor.getRGB(), bottomColor.getRGB());
+    }
+
+    public static void verticalGradient(GuiGraphicsExtractor graphics, double x1, double y1, double x2, double y2, double radius, int corner, Color topColor, Color bottomColor) {
+        if (corner <= 0 || radius <= 0) {
+            verticalGradient(graphics, x1, y1, x2, y2, topColor, bottomColor);
+            return;
+        }
+
+        int left = round(Math.min(x1, x2)), right = round(Math.max(x1, x2));
+        int top = round(Math.min(y1, y2)), bottom = round(Math.max(y1, y2));
+        int w = right - left, h = bottom - top;
+
+        if (w <= 0 || h <= 0) return;
+
+        int r = (int) (Math.round(Math.min(radius, Math.min(w, h) / 2.0)));
+        for (int i = 0; i < h; i++) {
+            float t = h == 1 ? 0 : i / (float) (h - 1);
+            int leftIns = 0, rightIns = 0;
+
+            if (r > 0) {
+                int fromBottom = h - 1 - i;
+
+                if (i < r) {
+                    int in = cornerInset(r, i);
+                    if ((corner & TOP_LEFT) != 0) leftIns = Math.max(leftIns, in);
+                    if ((corner & TOP_RIGHT) != 0) rightIns = Math.max(rightIns, in);
+                }
+
+                if (fromBottom < r) {
+                    int in = cornerInset(r, fromBottom);
+                    if ((corner & BOTTOM_LEFT) != 0) leftIns = Math.max(leftIns, in);
+                    if ((corner & BOTTOM_RIGHT) != 0) rightIns = Math.max(rightIns, in);
+                }
+            }
+
+            if (top + leftIns >= bottom + rightIns) continue;
+
+            graphics.fill(left + leftIns, top + i, right - rightIns, top + i + 1, lerpColor(topColor.getRGB(), bottomColor.getRGB(), t));
+        }
     }
 
     public static void horizontalGradient(GuiGraphicsExtractor graphics, double x1, double y1, double x2, double y2, Color leftColor, Color rightColor) {
@@ -175,6 +229,11 @@ public class Renderer2D {
             float t = w == 1 ? 0f : i / (float) (w - 1);
             graphics.fill(left + i, top, left + i + 1, bottom, lerpColor(leftColor.getRGB(), rightColor.getRGB(), t));
         }
+    }
+
+    private static int cornerInset(int r, int d) {
+        double dx = r - d - 0.5;
+        return (int) Math.round(r - Math.sqrt(r * r - dx * dx));
     }
 
     // Scissors
