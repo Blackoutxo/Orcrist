@@ -69,10 +69,10 @@ public class OrcristGuiTheme {
         int contentX = x + GuiValues.SIDEBAR_W;
         int contentW = GuiValues.UI_W - GuiValues.SIDEBAR_W;
 
-        Renderer2D.quadWH(graphics, x - 2, y - 2, GuiValues.UI_W + 3, GuiValues.UI_H + 3, GuiValues.C_BG);
+        Renderer2D.quadRounded(graphics, x - 3, y - 3, GuiValues.UI_W + 4, GuiValues.UI_H + 5, 4, GuiValues.C_BG);
         Renderer2D.quadWH(graphics, contentX, y, contentW, GuiValues.STRIP_H, new Color(21, 26, 43));
 
-        Renderer2D.verticalGradient(graphics, contentX, y + GuiValues.STRIP_H, x + GuiValues.UI_W - 2, y + GuiValues.UI_H - 1, new Color(24, 33, 63), new Color(43, 68, 145));
+        Renderer2D.verticalGradient(graphics, contentX, y + GuiValues.STRIP_H, x + GuiValues.UI_W - 2, y + GuiValues.UI_H - 1, 4, Renderer2D.BOTTOM_RIGHT, new Color(24, 33, 63), new Color(43, 68, 145));
         Renderer2D.verticalGradient(graphics, contentX, y + 28, x + GuiValues.UI_W - 1, y + 33, new Color(142, 168, 224), new Color(46, 51, 73));
 
         for (Widget w : widgets) w.render(graphics, mouseX, mouseY);
