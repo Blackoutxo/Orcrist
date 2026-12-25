@@ -66,7 +66,7 @@ public class Offhand extends Module {
     public static Offhand Instance;
     private Hold currentItem;
 
-    private boolean rightClick;
+    private boolean rightClick, locked;
     private int ticks;
 
     public Offhand() {
@@ -76,6 +76,7 @@ public class Offhand extends Module {
 
     @Override
     public void onActivate() {
+        locked = false;
         currentItem = preferredItem.get();
     }
 
@@ -90,11 +91,12 @@ public class Offhand extends Module {
         boolean ely = elytra.get() && mc.player.getItemBySlot(EquipmentSlot.CHEST).getItem() == Items.ELYTRA && mc.player.isFallFlying();
         FindItemResult item = InvUtils.find(stack -> stack.getItem() == currentItem.item, 9, 35);
 
+        locked = (low || ely);
+
         if (ticks > switchDelay.get()) {
-            if ((ely || low) && mc.player.getMainHandItem().getItem() != Items.TOTEM_OF_UNDYING) {
+            if (locked && mc.player.getMainHandItem().getItem() != Items.TOTEM_OF_UNDYING) {
                 InvUtils.swapWithOffhand(result.slot());
-            } else
-                InvUtils.swapWithOffhand(item.slot());
+            }
 
             ticks = 0;
             return;
@@ -112,6 +114,19 @@ public class Offhand extends Module {
 
             if (!swordGapple.get() && rightClick) {
                 currentItem = Hold.Gapple;
+            }
+        }
+
+        if (mc.player.getMainHandItem().getItem() != currentItem.item) {
+            if (!locked) {
+                if (ticks >= switchDelay.get()) {
+                    if (!item.found()) {
+                        warn("Chosen item not found!");
+                        return;
+                    }
+
+                    InvUtils.move(item.slot(), InvUtils.OFFHAND);
+                }
             }
         }
     }
