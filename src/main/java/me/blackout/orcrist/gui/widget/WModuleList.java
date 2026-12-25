@@ -27,6 +27,8 @@ public class WModuleList extends WScrollable {
     private GuiRenderer renderer;
     private Category lastCategory;
 
+    private long fadeStart = System.nanoTime();
+
     private Map<Module, Double> hoverW = new HashMap<>();
     private Map<Module, Double> activeB = new HashMap<>();
 
@@ -43,17 +45,22 @@ public class WModuleList extends WScrollable {
         if (renderer.category != lastCategory) {
             scroll = 0;
             lastCategory = renderer.category;
+            fadeStart = System.nanoTime();
         }
+
         clampScroll(modules.size() * STEP);
 
         boolean inside = contains(mouseX, mouseY);
         Renderer2D.startScissor(graphics, x, y, w, h);
         int cardY = y - scroll;
 
-        for (Module m : modules) {
+        for (int i = 0; i < modules.size(); i++) {
+            Module m = modules.get(i);
+            float t = fade(i);
+
             if (cardY + GuiValues.CARD_H >= y & cardY <= y + h) {
                 boolean hover = inside && Utils.hovered(mouseX, mouseY, x, cardY, w, GuiValues.CARD_H);
-                drawCard(graphics, m, cardY, hover);
+                drawCard(graphics, m, cardY, hover, t);
             }
             cardY += STEP;
         }
@@ -61,10 +68,10 @@ public class WModuleList extends WScrollable {
         Renderer2D.stopScissor(graphics);
     }
 
-    private void drawCard(GuiGraphicsExtractor graphics, Module m, int cardY, boolean hover) {
+    private void drawCard(GuiGraphicsExtractor graphics, Module m, int cardY, boolean hover, float t) {
         Color background = (m == renderer.selected) ? GuiValues.CARD_SEL : GuiValues.CARD;
 
-        Renderer2D.quadWH(graphics, x, cardY, w, GuiValues.CARD_H, background);
+        Renderer2D.quadWH(graphics, x, cardY, w, GuiValues.CARD_H, a(background, t));
 
         boolean active = hover && (m != renderer.selected);
         double curt = hoverW.getOrDefault(m, 0.0);
@@ -76,18 +83,32 @@ public class WModuleList extends WScrollable {
         activeB.put(m, act);
         hoverW.put(m, curt);
 
-        if (curt > 0.5) Renderer2D.quadWH(graphics, x, cardY, (int) curt, GuiValues.CARD_H, GuiValues.CARD_HOV);
-        if (act > 0.5) Renderer2D.quad(graphics, x, cardY + GuiValues.CARD_H, x + 1, cardY + GuiValues.CARD_H - (int) Math.round(act), GuiValues.ACCENT);
+        if (curt > 0.5) Renderer2D.quadWH(graphics, x, cardY, (int) curt, GuiValues.CARD_H, a(GuiValues.CARD_HOV, t));
+        if (act > 0.5) Renderer2D.quad(graphics, x, cardY + GuiValues.CARD_H, x + 1, cardY + GuiValues.CARD_H - (int) Math.round(act), a(GuiValues.ACCENT, t));
 
-        Renderer2D.quadWH(graphics, x, cardY + GuiValues.CARD_H, w, 2, new Color(24, 24, 24, 50));
-        renderer.text(graphics, m.name, x + 5, cardY + 4, 10, GuiValues.TEXT);
+        Renderer2D.quadWH(graphics, x, cardY + GuiValues.CARD_H, w, 2, a(new Color(24, 24, 24, 50), t));
+        renderer.text(graphics, m.name, x + 5, cardY + 4, 10, a(GuiValues.TEXT, t));
 
-        Renderer2D.quadWH(graphics, x + w - 10, cardY, 10, GuiValues.CARD_H, GuiValues.CARD.darker());
-        if (!m.getSettings().isEmpty()) drawDots(graphics, x + w - 4, cardY + 13);
+        Renderer2D.quadWH(graphics, x + w - 10, cardY, 10, GuiValues.CARD_H, a(GuiValues.CARD.darker(), t));
+        if (!m.getSettings().isEmpty()) drawDots(graphics, x + w - 4, cardY + 13, t);
     }
 
-    private void drawDots(GuiGraphicsExtractor graphics, int dotsX, int dotsY) {
-        Renderer2D.icon(graphics, DOT, 64, dotsX, dotsY, 10, 0, new Color(255, 255, 255));
+    private void drawDots(GuiGraphicsExtractor graphics, int dotsX, int dotsY, float t) {
+        Renderer2D.icon(graphics, DOT, 64, dotsX, dotsY, 10, 0, a(new Color(255, 255, 255), t));
+    }
+
+    private float fade(int index) {
+        float elapsed = (System.nanoTime() - fadeStart) / 1_000_000f;
+        float delay = Math.min(index, 14) * 45f;
+        float t = Math.max(0f, Math.min(1f, (elapsed - delay) / 180f));
+        float inv = 1f - t;
+        return 1f - inv * inv * inv;
+    }
+
+
+
+    private Color a(Color c, float t) {
+        return new Color(c.getRed(), c.getGreen(), c.getBlue(), Math.round(c.getAlpha() * t));
     }
 
     @Override
