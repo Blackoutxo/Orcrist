@@ -5,11 +5,17 @@
 
 package me.blackout.orcrist.utils.entity;
 
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -19,6 +25,9 @@ import org.joml.Math;
 import static me.blackout.orcrist.Orcrist.mc;
 
 public class DamageUtils {
+    private static final EquipmentSlot[] ARMOR = {
+            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
+    };
 
     /**
      * Crystal, Anchor, Bed Explosion from its centre
@@ -48,6 +57,7 @@ public class DamageUtils {
         damage = difficulty(damage);
         damage = armor(damage, entity.getArmorValue(), (float) entity.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
         damage = resistance(entity, damage);
+        damage = enchants(entity, damage);
 
         return Math.max(damage, 0);
     }
@@ -120,5 +130,23 @@ public class DamageUtils {
         if (effect == null) return damage;
         int factor = (effect.getAmplifier() + 1) * 5;
         return damage * Math.max(0, 25 - factor) / 25f;
+    }
+
+    private static float enchants(LivingEntity entity, float damage) {
+        int points = 0;
+
+        for (EquipmentSlot slot : ARMOR) {
+            ItemStack stack = entity.getItemBySlot(slot);
+            if (stack.isEmpty()) continue;
+
+            for (Object2IntMap.Entry<Holder<Enchantment>> entry : stack.getEnchantments().entrySet()) {
+                Holder<Enchantment> h = entry.getKey();
+                if (h.is(Enchantments.PROTECTION)) points += entry.getIntValue();
+                else if (h.is(Enchantments.BLAST_PROTECTION)) points += entry.getIntValue() * 2;
+            }
+        }
+
+        points = Math.max(points, 20);
+        return damage * (1 - points / 25f);
     }
 }
