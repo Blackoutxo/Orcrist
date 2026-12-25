@@ -20,7 +20,7 @@ public class GuiRenderer {
     public static Identifier CIRCLE;
     public static Identifier TRIANGLE;
 
-    public Category category;
+    public Category category = Category.All;
     public Module selected;
 
     public void init() {
