@@ -24,7 +24,7 @@ import java.util.Map;
 public class WModuleList extends WScrollable {
     private static final int STEP = 30; // Card height dim with gaps
 
-    private GuiRenderer renderer;
+    private final GuiRenderer renderer;
     private Category lastCategory;
 
     private long fadeStart = System.nanoTime();
@@ -32,7 +32,7 @@ public class WModuleList extends WScrollable {
     private Map<Module, Double> hoverW = new HashMap<>();
     private Map<Module, Double> activeB = new HashMap<>();
 
-    private Identifier DOT = Identifier.fromNamespaceAndPath("orcrist", "icons/dots.png");
+    private final Identifier DOT = Identifier.fromNamespaceAndPath("orcrist", "icons/dots.png");
 
     public WModuleList(GuiRenderer renderer) {
         this.renderer = renderer;
@@ -43,7 +43,9 @@ public class WModuleList extends WScrollable {
         List<Module> modules = Modules.get(renderer.category, "");
 
         if (renderer.category != lastCategory) {
-            scroll = 0;
+            if (lastCategory != null) renderer.selected = null;
+            reset();
+
             lastCategory = renderer.category;
             fadeStart = System.nanoTime();
         }
@@ -105,10 +107,8 @@ public class WModuleList extends WScrollable {
         return 1f - inv * inv * inv;
     }
 
-
-
-    private Color a(Color c, float t) {
-        return new Color(c.getRed(), c.getGreen(), c.getBlue(), Math.round(c.getAlpha() * t));
+    private Color a(Color color, float t) {
+        return new Color(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha() * t);
     }
 
     @Override
