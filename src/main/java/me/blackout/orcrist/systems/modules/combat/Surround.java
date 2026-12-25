@@ -188,10 +188,10 @@ public class Surround extends Module {
             for (BlockPos pos : positions) {
                 if (placeCount >= placeTick.get()) break;
 
-                Optional<BlockHitResult> bhr = BlockUtils.getHitPlace(pos, mc.player.blockInteractionRange(), true, airPlace.get());
-                if (bhr.isEmpty()) return;
-
                 if (packetPlace.get() && airPlace.get()) {
+                    Optional<BlockHitResult> bhr = BlockUtils.getHitPlace(pos, mc.player.blockInteractionRange(), true, airPlace.get());
+                    if (bhr.isEmpty()) return;
+
                     // Swap to item and then packet place otherwise it's a gnarly kick
                     InvUtils.swap(result.slot(), false);
                     if (mc.player.getInventory().getSelectedSlot() != result.slot()) return;
