@@ -28,6 +28,6 @@ public abstract class WLabel extends Widget {
     public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         String value = valueText();
         Renderer2D.quadWH(graphics, x + w - (renderer.width(value, 9) + 15), y, renderer.width(value, 9) + 15, h, GuiValues.ROW);
-        renderer.text(graphics, value, x + w - 8 - renderer.width(value, 9), y + (h - 9) / 2, 9, color());
+        renderer.text(graphics, value, x + w - 8 - renderer.width(value, 9), y + (h - 10) / 2, 9, color());
     }
 }
