@@ -19,7 +19,6 @@ import java.util.List;
 import static me.blackout.orcrist.Orcrist.mc;
 
 public class EntityUtils {
-    private static final Direction[] HORIZONTAL = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
 
     public static boolean isInLava(LivingEntity entity) {
         return entity.isInLava();
@@ -70,7 +69,7 @@ public class EntityUtils {
         List<BlockPos> cityPos = new ArrayList<>();
         BlockPos leg = player.blockPosition();
 
-        for (Direction dir : HORIZONTAL) {
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
             BlockPos pos = leg.relative(dir);
 
             if (!BlockUtils.isBreakable(pos)) continue;
@@ -86,7 +85,7 @@ public class EntityUtils {
         BlockPos feet = player.blockPosition();
         List<BlockPos> sides = new ArrayList<>();
 
-        for (Direction dir : HORIZONTAL) {
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
             BlockPos pos = feet.relative(dir);
             if (!BlockUtils.hasAirNeighbour(pos, feet)) continue;
             if (BlockUtils.getBreakHit(pos, range, throughWalls).isPresent()) sides.add(pos);
