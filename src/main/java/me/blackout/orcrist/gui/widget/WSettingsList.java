@@ -53,28 +53,10 @@ public class WSettingsList extends WScrollable {
         table.setBound(x, y, w, h);
         table.render(graphics , mouseX, mouseY);
 
-//        Renderer2D.startScissor(graphics, x, y, w, h);
-
         // Description
 //        renderer.text(graphics, lastSelected.description, x, y, 7, GuiValues.TEXT);
 //        Renderer2D.horizontalGradient(graphics, x, y + 10, x + ((double) w / 2), y + 9, new Color(255, 255, 255, 10), new Color(255, 255, 255));
 //        Renderer2D.horizontalGradient(graphics, x + w, y + 10, (x + w) - ((double) w / 2), y + 9, new Color(255, 255, 255), new Color(255, 255, 255, 10));
-
-//        SettingRow hovered = null;
-//        int rowY = y - scroll;
-//
-//        for (Cell row : rows) {
-//            if (rowY + Cell.HEIGHT >= y && rowY <= y + h) {
-//                row.render(graphics, x, rowY, w, mouseX, mouseY);
-
-//                int nameWidth = renderer.width(row.name(), 9);
-//                if (contains(mouseX, mouseY) && Utils.hovered(mouseX, mouseY, x, rowY, nameWidth, SettingRow.HEIGHT)) hovered = row;
-//            }
-//
-//            rowY += STEP;
-//        }
-//
-//        Renderer2D.stopScissor(graphics);
 
 //        if (hovered != null) drawToolTip(graphics, hovered.description(), mouseX, mouseY);
     }
