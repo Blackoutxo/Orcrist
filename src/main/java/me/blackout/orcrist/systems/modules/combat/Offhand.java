@@ -5,21 +5,46 @@
 
 package me.blackout.orcrist.systems.modules.combat;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import me.blackout.orcrist.eventBus.EventHandler;
+import me.blackout.orcrist.events.MouseClickEvent;
+import me.blackout.orcrist.events.TickEvent;
 import me.blackout.orcrist.settings.BoolSetting;
 import me.blackout.orcrist.settings.EnumSetting;
+import me.blackout.orcrist.settings.IntSetting;
 import me.blackout.orcrist.settings.Setting;
 import me.blackout.orcrist.systems.modules.Category;
 import me.blackout.orcrist.systems.modules.Module;
+import me.blackout.orcrist.systems.modules.Modules;
 import me.blackout.orcrist.utils.player.FindItemResult;
 import me.blackout.orcrist.utils.player.InvUtils;
+import me.blackout.orcrist.utils.player.PlayerUtils;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 public class Offhand extends Module {
 
-    public final Setting<Hold> mode = add(new EnumSetting.Builder<Hold>()
+    public final Setting<Integer> switchDelay = add(new IntSetting.Builder()
+            .name("Switch Delay")
+            .description("Delay to switch items.")
+            .defaultValue(0)
+            .minValue(0)
+            .build()
+    );
+
+    public final Setting<Hold> preferredItem = add(new EnumSetting.Builder<Hold>()
             .name("Item")
             .description("Which item to hold.")
-            .defaultValue(Hold.None)
+            .defaultValue(Hold.Gapple)
+            .build()
+    );
+
+    public final Setting<Boolean> elytra = add(new BoolSetting.Builder()
+            .name("Elytra")
+            .description("Will hold the preferred item when elytra is equipped.")
+            .defaultValue(false)
             .build()
     );
 
@@ -39,25 +64,72 @@ public class Offhand extends Module {
     );
 
     public static Offhand Instance;
+    private Hold currentItem;
+
+    private boolean rightClick;
+    private int ticks;
 
     public Offhand() {
         super(Category.Combat, "OffHand", "Holds necessity in offhand.");
         Instance = this;
     }
 
-    public boolean swap() {
-        if (!isActive() || mc.player == null) return false;
-        FindItemResult crystal = InvUtils.find(Items.END_CRYSTAL);
+    @Override
+    public void onActivate() {
+        currentItem = preferredItem.get();
+    }
 
-        if (InvUtils.testInOffhand(Items.END_CRYSTAL) || InvUtils.testInMainHand(Items.END_CRYSTAL)) return false;
+    @EventHandler(priority = 999)
+    public void onTick(TickEvent.Pre event) {
+        if (mc.player == null || mc.level == null) return;
 
-        return crystal.found() && InvUtils.swapWithOffhand(crystal.slot());
+        FindItemResult result = InvUtils.find(Items.TOTEM_OF_UNDYING);
+        AutoTotem at = (AutoTotem) Modules.get(new AutoTotem());
+
+        boolean low = mc.player.getHealth() + mc.player.getAbsorptionAmount() - PlayerUtils.healthDeduction() <= at.health.get();
+        boolean ely = elytra.get() && mc.player.getItemBySlot(EquipmentSlot.CHEST).getItem() == Items.ELYTRA && mc.player.isFallFlying();
+        FindItemResult item = InvUtils.find(stack -> stack.getItem() == currentItem.item, 9, 35);
+
+        if (ticks > switchDelay.get()) {
+            if ((ely || low) && mc.player.getMainHandItem().getItem() != Items.TOTEM_OF_UNDYING) {
+                InvUtils.swapWithOffhand(result.slot());
+            } else
+                InvUtils.swapWithOffhand(item.slot());
+
+            ticks = 0;
+            return;
+        }
+
+        ticks++;
+
+        // Current item
+        currentItem = preferredItem.get();
+
+        if (rightGapple.get()) {
+            if (swordGapple.get() && mc.player.getMainHandItem().is(ItemTags.SWORDS)) {
+                if (rightClick) currentItem = Hold.Gapple;
+            }
+
+            if (!swordGapple.get() && rightClick) {
+                currentItem = Hold.Gapple;
+            }
+        }
+    }
+
+    @EventHandler
+    private void onMouse(MouseClickEvent event) {
+        rightClick = (event.getButton() == InputConstants.KEY_RIGHT);
     }
 
     public enum Hold {
-        Gapple,
-        Shield,
-        Crystal,
-        None,
+        Gapple(Items.ENCHANTED_GOLDEN_APPLE),
+        Shield(Items.SHIELD),
+        Crystal(Items.END_CRYSTAL);
+
+        final Item item;
+
+        Hold(Item item) {
+            this.item = item;
+        }
     }
 }
